@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Download, FileSpreadsheet } from "lucide-react";
 import { useFinance } from "../lib/store";
 import { buildRekapReport } from "../lib/rekapReport";
@@ -6,27 +6,13 @@ import { createExport, resolveExportRange } from "../lib/reports";
 import { formatRupiah } from "../lib/format";
 import { localDateStamp, saveBytes } from "../lib/backup";
 import { isIOS } from "../lib/platform";
-import { SheetShell, PillGroup, ErrorNote } from "./SheetKit";
+import { SheetShell, PillGroup, ErrorNote, toDateInputValue, parseDateInput } from "./SheetKit";
 
 const PERIODS = [
   { id: "month", label: "Bulan ini" },
   { id: "all", label: "Semua" },
   { id: "custom", label: "Khusus" },
 ];
-
-function toDateInputValue(date) {
-  if (!date) return "";
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 10);
-}
-
-function parseDateInput(value) {
-  if (!value) return null;
-  const [year, month, day] = value.split("-").map(Number);
-  if (!year || !month || !day) return null;
-  const date = new Date(year, month - 1, day, 0, 0, 0, 0);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
 
 function formatDateLabel(date) {
   return new Intl.DateTimeFormat("id-ID", {
@@ -110,7 +96,7 @@ export default function RekapKasSheet({ open, onClose, onNotify }) {
         data: finance,
         range: { start: resolved.start, end: resolved.end, label: resolved.label },
       });
-      await saveBytes({
+      const saved = await saveBytes({
         fileName: result.fileName,
         bytes: result.bytes,
         mime: result.mime,
@@ -118,7 +104,11 @@ export default function RekapKasSheet({ open, onClose, onNotify }) {
         text: "Rekap kas ZhKas",
         preferShare: isIOS(),
       });
-      onNotify?.(`Rekap kas diekspor (${result.summary})`);
+      if (saved?.outcome === "cancelled") {
+        onNotify?.("Ekspor dibatalkan.");
+      } else {
+        onNotify?.(`Rekap kas diekspor (${result.summary})`);
+      }
     } catch (exportError) {
       const message = exportError?.message || "Ekspor rekap gagal.";
       setError(message);
@@ -138,7 +128,7 @@ export default function RekapKasSheet({ open, onClose, onNotify }) {
       badge={
         <span className="inline-flex items-center gap-1 rounded-full border border-sky-200/15 bg-sky-300/[0.08] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-glacier">
           <FileSpreadsheet size={10} strokeWidth={2.1} />
-          {report.rows.length} baris
+          {period === "custom" && rangeError ? "Rentang tidak valid" : `${report.rows.length} baris`}
         </span>
       }
     >
@@ -161,7 +151,10 @@ export default function RekapKasSheet({ open, onClose, onNotify }) {
             <input
               type="date"
               value={customStart}
-              onChange={(event) => setCustomStart(event.target.value)}
+              onChange={(event) => {
+                setCustomStart(event.target.value);
+                setError("");
+              }}
               className="mt-1.5 w-full rounded-[14px] border border-white/[0.08] bg-[#0B1322] px-3 py-2.5 text-[10px] font-medium text-slate-200 outline-none transition focus:border-sky-200/30"
             />
           </label>
@@ -170,7 +163,10 @@ export default function RekapKasSheet({ open, onClose, onNotify }) {
             <input
               type="date"
               value={customEnd}
-              onChange={(event) => setCustomEnd(event.target.value)}
+              onChange={(event) => {
+                setCustomEnd(event.target.value);
+                setError("");
+              }}
               className="mt-1.5 w-full rounded-[14px] border border-white/[0.08] bg-[#0B1322] px-3 py-2.5 text-[10px] font-medium text-slate-200 outline-none transition focus:border-sky-200/30"
             />
           </label>
@@ -179,57 +175,66 @@ export default function RekapKasSheet({ open, onClose, onNotify }) {
 
       {(rangeError || error) && <ErrorNote>{error || rangeError}</ErrorNote>}
 
-      <div className="mt-4 grid grid-cols-3 gap-2">
-        <SummaryCard label="Pemasukan" value={formatRupiah(report.income)} tone="mint" />
-        <SummaryCard label="Pengeluaran" value={formatRupiah(report.expense)} tone="sky" />
-        <SummaryCard
-          label="Selisih"
-          value={formatRupiah(Math.abs(report.difference))}
-          prefix={report.difference < 0 ? "-" : ""}
-          tone={report.difference < 0 ? "rose" : "slate"}
-        />
-      </div>
-
-      <div className="mt-4 overflow-hidden rounded-[20px] border border-white/[0.07] bg-white/[0.02]">
-        <div className="overflow-x-auto">
-          <table className="min-w-[640px] w-full border-collapse text-left">
-            <thead>
-              <tr className="border-b border-white/[0.07] bg-white/[0.03] text-[7.5px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-                <th className="px-3 py-2.5">Tanggal</th>
-                <th className="px-3 py-2.5">Judul</th>
-                <th className="px-3 py-2.5">Kategori</th>
-                <th className="px-3 py-2.5 text-right">Pemasukan</th>
-                <th className="px-3 py-2.5 text-right">Pengeluaran</th>
-                <th className="px-3 py-2.5">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.rows.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-3 py-8 text-center text-[9px] font-medium text-slate-500">
-                    Tidak ada transaksi pada periode ini.
-                  </td>
-                </tr>
-              ) : (
-                report.rows.map((row) => (
-                  <tr key={row.id} className="border-b border-white/[0.04] last:border-b-0">
-                    <td className="whitespace-nowrap px-3 py-2 text-[9px] font-medium text-slate-400">{localDateStamp(row.date)}</td>
-                    <td className="min-w-[140px] px-3 py-2 text-[9px] font-medium text-slate-200">{row.name}</td>
-                    <td className="min-w-[140px] px-3 py-2 text-[9px] font-medium text-slate-400">{row.pos || "—"}</td>
-                    <td className="whitespace-nowrap px-3 py-2 text-right text-[9px] font-semibold tabular-nums text-mint">
-                      {row.income ? formatRupiah(row.income) : ""}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2 text-right text-[9px] font-semibold tabular-nums text-slate-200">
-                      {row.expense ? formatRupiah(row.expense) : ""}
-                    </td>
-                    <td className="min-w-[140px] px-3 py-2 text-[9px] font-medium text-slate-500">{row.note || ""}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+      {period === "custom" && rangeError ? (
+        <div className="mt-4 rounded-[20px] border border-white/[0.07] bg-white/[0.02] px-4 py-8 text-center">
+          <p className="text-[10px] font-semibold text-slate-300">Rentang belum valid</p>
+          <p className="mt-1 text-[9px] font-medium text-slate-500">Perbaiki tanggal mulai/selesai untuk melihat rekap.</p>
         </div>
-      </div>
+      ) : (
+        <>
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <SummaryCard label="Pemasukan" value={formatRupiah(report.income)} tone="mint" />
+            <SummaryCard label="Pengeluaran" value={formatRupiah(report.expense)} tone="sky" />
+            <SummaryCard
+              label="Selisih"
+              value={formatRupiah(Math.abs(report.difference))}
+              prefix={report.difference < 0 ? "-" : ""}
+              tone={report.difference < 0 ? "rose" : "slate"}
+            />
+          </div>
+
+          <div className="mt-4 overflow-hidden rounded-[20px] border border-white/[0.07] bg-white/[0.02]">
+            <div className="overflow-x-auto">
+              <table className="min-w-[640px] w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-white/[0.07] bg-white/[0.03] text-[7.5px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                    <th className="px-3 py-2.5">Tanggal</th>
+                    <th className="px-3 py-2.5">Judul</th>
+                    <th className="px-3 py-2.5">Kategori</th>
+                    <th className="px-3 py-2.5 text-right">Pemasukan</th>
+                    <th className="px-3 py-2.5 text-right">Pengeluaran</th>
+                    <th className="px-3 py-2.5">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.rows.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-3 py-8 text-center text-[9px] font-medium text-slate-500">
+                        Tidak ada transaksi pada periode ini.
+                      </td>
+                    </tr>
+                  ) : (
+                    report.rows.map((row) => (
+                      <tr key={row.id} className="border-b border-white/[0.04] last:border-b-0">
+                        <td className="whitespace-nowrap px-3 py-2 text-[9px] font-medium text-slate-400">{localDateStamp(row.date)}</td>
+                        <td className="min-w-[140px] px-3 py-2 text-[9px] font-medium text-slate-200">{row.name}</td>
+                        <td className="min-w-[140px] px-3 py-2 text-[9px] font-medium text-slate-400">{row.pos || "—"}</td>
+                        <td className="whitespace-nowrap px-3 py-2 text-right text-[9px] font-semibold tabular-nums text-mint">
+                          {row.income ? formatRupiah(row.income) : ""}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-2 text-right text-[9px] font-semibold tabular-nums text-slate-200">
+                          {row.expense ? formatRupiah(row.expense) : ""}
+                        </td>
+                        <td className="min-w-[140px] px-3 py-2 text-[9px] font-medium text-slate-500">{row.note || ""}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
 
       <div className="mt-4 flex items-center gap-2.5">
         <button

@@ -59,8 +59,9 @@ export default function ExportSheet({ open, onClose, onNotify }) {
   async function handleGenerate() {
     setError("");
 
-    let rangeArg = range;
-    if (range === "custom") {
+    const usesRange = variant === "mutation" || variant === "rekap";
+    let rangeArg = usesRange ? range : "month";
+    if (usesRange && range === "custom") {
       const start = parseDateInput(customStart);
       const end = parseDateInput(customEnd);
       if (!start || !end) {
