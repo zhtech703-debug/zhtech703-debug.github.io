@@ -4,3 +4,4 @@ dist
 *.local
 *.log
 web-export/
+.superpowers/
