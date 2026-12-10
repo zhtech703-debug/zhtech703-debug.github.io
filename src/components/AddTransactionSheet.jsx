@@ -37,10 +37,11 @@ function formatDigits(digits) {
 }
 
 export default function AddTransactionSheet({ open, initialType = "expense", onClose, onSaved }) {
-  const { accounts, addTransaction } = useFinance();
+  const { accounts, transactions, addTransaction } = useFinance();
   const [type, setType] = useState(initialType);
   const [amountDigits, setAmountDigits] = useState("");
   const [name, setName] = useState("");
+  const [pos, setPos] = useState("");
   const [category, setCategory] = useState("makan");
   const [account, setAccount] = useState(accounts[0]?.bank ?? "");
   const [dateValue, setDateValue] = useState(toDateInputValue(new Date()));
@@ -51,11 +52,17 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
   const amount = Number(amountDigits || 0);
   const isValid = amount > 0 && name.trim().length > 0 && account;
 
+  const posOptions = useMemo(
+    () => [...new Set(transactions.map((item) => item.pos).filter(Boolean))].sort(),
+    [transactions],
+  );
+
   useEffect(() => {
     if (!open) return;
     setType(initialType);
     setAmountDigits("");
     setName("");
+    setPos("");
     setCategory(initialType === "income" ? "pemasukan" : "makan");
     setAccount(accounts[0]?.bank ?? "");
     setDateValue(toDateInputValue(new Date()));
@@ -109,6 +116,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
 
     const transaction = addTransaction({
       name,
+      pos,
       amount,
       category: type === "income" ? "pemasukan" : category,
       account,
@@ -252,6 +260,34 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
               placeholder="Contoh: Kopi Kenangan"
               className="mt-1.5 w-full bg-transparent text-[12.5px] font-medium text-white outline-none placeholder:text-slate-600"
             />
+          </div>
+
+          <div className="mt-3 rounded-[20px] border border-white/[0.07] bg-white/[0.025] px-3.5 py-3 focus-within:border-sky-200/25">
+            <label
+              htmlFor="tx-pos"
+              className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500"
+            >
+              Pos / kategori
+            </label>
+            <input
+              id="tx-pos"
+              type="text"
+              value={pos}
+              onChange={(event) => {
+                setPos(event.target.value);
+                setError("");
+              }}
+              maxLength={60}
+              list="tx-pos-options"
+              autoComplete="off"
+              placeholder="Contoh: cpc sortir denom 20rb BSI langsa"
+              className="mt-1.5 w-full bg-transparent text-[12.5px] font-medium text-white outline-none placeholder:text-slate-600"
+            />
+            <datalist id="tx-pos-options">
+              {posOptions.map((option) => (
+                <option key={option} value={option} />
+              ))}
+            </datalist>
           </div>
 
           <div className="mt-4">

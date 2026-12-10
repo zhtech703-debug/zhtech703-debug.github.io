@@ -96,6 +96,9 @@ export default function DetailSheet({ transaction, onClose, onDelete, onNotify }
 
           <div className="mt-6 overflow-hidden rounded-[24px] border border-white/[0.065] bg-white/[0.022]">
             <DetailRow icon={Tag} label="Kategori" value={meta.label} />
+            {transaction.pos ? (
+              <DetailRow icon={Tag} label="Pos" value={transaction.pos} />
+            ) : null}
             <DetailRow
               icon={Landmark}
               label="Sumber dana"
