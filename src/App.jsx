@@ -30,7 +30,18 @@ import { formatRupiah } from "./lib/format";
 
 export default function App() {
   const { deleteTransaction, settings } = useFinance();
+  const TAB_ORDER = ["overview","transactions","recap","debts","settings"];
   const [activeTab, setActiveTab] = useState("overview");
+  const tabDirRef = useRef(1);
+  const prevTabRef = useRef("overview");
+  const changeTab = (next) => {
+    if (next === activeTab) return;
+    const prevIdx = TAB_ORDER.indexOf(prevTabRef.current);
+    const nextIdx = TAB_ORDER.indexOf(next);
+    tabDirRef.current = nextIdx >= prevIdx ? 1 : -1;
+    prevTabRef.current = next;
+    setActiveTab(next);
+  };
   const [showBalance, setShowBalance] = useState(true);
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [toast, setToast] = useState(null);
@@ -117,6 +128,26 @@ export default function App() {
     );
   }, [settings?.theme, settings?.accent]);
 
+  useEffect(() => {
+    const selector = '.surface, .glass-dock, .glass-panel, .liquid-glass, .bank-card';
+    function update(el, clientX, clientY) {
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = ((clientX - rect.left) / rect.width) * 100;
+      const y = ((clientY - rect.top) / rect.height) * 100;
+      el.style.setProperty('--lg-pointer-x', `${x.toFixed(1)}%`);
+      el.style.setProperty('--lg-pointer-y', `${y.toFixed(1)}%`);
+    }
+    function onMove(e) {
+      const t = e.target;
+      if (!(t instanceof Element)) return;
+      const el = t.closest(selector);
+      if (el) update(el, e.clientX, e.clientY);
+    }
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
+  }, []);
+
   const closeDetail = useCallback(() => {
     setSelectedTransaction(null);
   }, []);
@@ -136,19 +167,19 @@ export default function App() {
       scrollRef.current.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    setActiveTab(tab);
+    changeTab(tab);
   }
 
   function openCategory(category) {
     setTransactionFilter(category);
     setSearchQuery("");
-    setActiveTab("transactions");
+    changeTab("transactions");
   }
 
   function showAllTransactions() {
     setTransactionFilter("semua");
     setSearchQuery("");
-    setActiveTab("transactions");
+    changeTab("transactions");
   }
 
   const openAddSheet = useCallback((type = "expense") => {
@@ -266,7 +297,7 @@ export default function App() {
             ref={scrollRef}
             className="app-scroll relative z-10 flex-1 overflow-y-auto overscroll-contain"
           >
-            <div key={activeTab} className="tab-in min-h-full pb-32">
+            <div key={activeTab} className={`min-h-full pb-32 ${tabDirRef.current >= 0 ? "tab-slide-right" : "tab-slide-left"}`}>
               {activeTab === "overview" && (
                 <Overview
                   showBalance={showBalance}

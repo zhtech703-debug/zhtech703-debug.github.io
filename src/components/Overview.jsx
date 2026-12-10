@@ -336,7 +336,7 @@ export default function Overview({
               </button>
             )}
           </div>
-          <div className="mt-3 space-y-2">
+          <div className="stagger-in mt-3 space-y-2">
             {visibleInsights.map((insight) => (
               <button
                 key={insight.id}
@@ -369,7 +369,7 @@ export default function Overview({
           </button>
         </div>
 
-        <div className="mt-3 rounded-[26px] border border-white/[0.065] bg-[linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.013))] p-1.5">
+        <div className="stagger-in mt-3 rounded-[26px] border border-white/[0.065] bg-[linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.013))] p-1.5">
           {transactions.length === 0 ? (
             <div className="px-3 py-8 text-center">
               <div className="mx-auto grid h-10 w-10 place-items-center rounded-[14px] border border-white/[0.08] bg-white/[0.03] text-slate-400">

@@ -31,11 +31,16 @@ function NetworkMark({ network }) {
   );
 }
 
-function BankCard({ account, showBalance }) {
+function BankCard({ account, showBalance, active = false, tilt = { gx: 50, gy: 30 } }) {
   return (
     <article
       className="bank-card relative h-[224px] select-none overflow-hidden rounded-[30px] border border-white/[0.14] px-5 py-5 shadow-[0_28px_50px_-26px_rgba(0,0,0,0.95)]"
-      style={{ backgroundImage: account.background }}
+      style={{
+        backgroundImage: account.background,
+        boxShadow: active
+          ? "0 34px 60px -28px rgba(0,0,0,0.95), 0 0 0 1px rgba(255,255,255,0.08)"
+          : "0 20px 40px -28px rgba(0,0,0,0.8)",
+      }}
     >
       <div
         aria-hidden="true"
@@ -52,7 +57,11 @@ function BankCard({ account, showBalance }) {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(112deg,transparent_12%,rgba(255,255,255,0.07)_48%,transparent_56%)]"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+        style={{
+          background: `radial-gradient(280px circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.28), rgba(255,255,255,0.06) 28%, transparent 58%), linear-gradient(112deg,transparent_12%,rgba(255,255,255,0.07)_48%,transparent_56%)`,
+          opacity: active ? 1 : 0.45,
+        }}
       />
       <div aria-hidden="true" className="card-noise pointer-events-none absolute inset-0" />
       <div
@@ -157,6 +166,7 @@ export default function BankCardCarousel({ showBalance }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const [tilt, setTilt] = useState({ x: 0, y: 0, gx: 50, gy: 30 });
   const viewportRef = useRef(null);
   const dragRef = useRef(null);
   const safeIndex = Math.min(activeIndex, Math.max(accounts.length - 1, 0));
@@ -189,6 +199,15 @@ export default function BankCardCarousel({ showBalance }) {
     const nextOffset = Math.max(-limit, Math.min(limit, offset));
     dragRef.current.offset = nextOffset;
     setDragOffset(nextOffset);
+
+    const rect = viewportRef.current?.getBoundingClientRect();
+    if (rect) {
+      const px = (event.clientX - rect.left) / rect.width;
+      const py = (event.clientY - rect.top) / rect.height;
+      const ry = (px - 0.5) * 10;
+      const rx = (0.5 - py) * 8;
+      setTilt({ x: rx, y: ry, gx: px * 100, gy: py * 100 });
+    }
   }
 
   function settleCard(event) {
@@ -212,6 +231,7 @@ export default function BankCardCarousel({ showBalance }) {
     setActiveIndex(nextIndex);
     setDragOffset(0);
     setIsDragging(false);
+    setTilt({ x: 0, y: 0, gx: 50, gy: 30 });
     dragRef.current = null;
 
     try {
@@ -224,6 +244,7 @@ export default function BankCardCarousel({ showBalance }) {
   function cancelDrag(event) {
     setDragOffset(0);
     setIsDragging(false);
+    setTilt({ x: 0, y: 0, gx: 50, gy: 30 });
     dragRef.current = null;
     try {
       event.currentTarget.releasePointerCapture?.(event.pointerId);
@@ -252,15 +273,34 @@ export default function BankCardCarousel({ showBalance }) {
               : "transform 660ms cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         >
-          {accounts.map((account) => (
+          {accounts.map((account, index) => {
+            const active = index === safeIndex;
+            const distance = index - safeIndex;
+            const baseRotate = distance * -2.2;
+            const baseScale = active ? 1 : 0.94;
+            const baseY = active ? 0 : 8;
+            const lift = active && isDragging ? -4 : 0;
+            const rotateY = active ? baseRotate + tilt.y : baseRotate;
+            const rotateX = active ? tilt.x : 0;
+            return (
             <div
               key={account.id}
               className="w-full shrink-0 px-5"
-              aria-hidden={account.id !== accounts[safeIndex]?.id}
+              aria-hidden={!active}
+              style={{ perspective: "1200px" }}
             >
-              <BankCard account={account} showBalance={showBalance} />
+              <div
+                style={{
+                  transform: `translate3d(${distance * (isDragging ? 0 : 0)}px, ${baseY + lift}px, 0) scale(${baseScale}) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
+                  transition: isDragging ? "none" : "transform 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 420ms ease",
+                  filter: active ? "saturate(1)" : "saturate(0.72) brightness(0.72)",
+                  transformStyle: "preserve-3d",
+                }}
+              >
+                <BankCard account={account} showBalance={showBalance} active={active} tilt={tilt} />
+              </div>
             </div>
-          ))}
+          );})}
         </div>
       </div>
 
