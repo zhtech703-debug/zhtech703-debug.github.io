@@ -61,6 +61,16 @@ export function LiquidGlassSurface({
   const resolvedSaturation = saturation ?? (variant === "clear" ? 195 : 185);
   const resolvedSpecular = specularIntensity ?? (variant === "clear" ? 0.72 : 0.72);
 
+  const fallbackFilter = `blur(${resolvedBlur}px) saturate(${resolvedSaturation}%) contrast(106%)`;
+  const supportsSvgBackdrop =
+    typeof CSS !== "undefined" &&
+    typeof CSS.supports === "function" &&
+    CSS.supports("backdrop-filter", "url(#x) blur(1px)");
+  const filterValue =
+    displacementHref && supportsSvgBackdrop
+      ? `url(#${filterId}) ${fallbackFilter}`
+      : fallbackFilter;
+
   return (
     <>
       {displacementHref ? (
@@ -110,12 +120,8 @@ export function LiquidGlassSurface({
           "--lg-specular-alpha": resolvedSpecular,
           "--lg-pointer-x": `${pointer.x}%`,
           "--lg-pointer-y": `${pointer.y}%`,
-          backdropFilter: displacementHref
-            ? `url(#${filterId}) blur(${resolvedBlur}px) saturate(${resolvedSaturation}%) contrast(106%)`
-            : `blur(${resolvedBlur}px) saturate(${resolvedSaturation}%) contrast(106%)`,
-          WebkitBackdropFilter: displacementHref
-            ? `url(#${filterId}) blur(${resolvedBlur}px) saturate(${resolvedSaturation}%) contrast(106%)`
-            : `blur(${resolvedBlur}px) saturate(${resolvedSaturation}%) contrast(106%)`,
+          backdropFilter: filterValue,
+          WebkitBackdropFilter: filterValue,
           ...style,
         }}
         {...rest}
