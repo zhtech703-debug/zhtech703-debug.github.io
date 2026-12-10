@@ -280,7 +280,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
               maxLength={60}
               list="tx-pos-options"
               autoComplete="off"
-              placeholder="Contoh: cpc sortir denom 20rb BSI langsa"
+              placeholder="Contoh: biaya operasional"
               className="mt-1.5 w-full bg-transparent text-[12.5px] font-medium text-white outline-none placeholder:text-slate-600"
             />
             <datalist id="tx-pos-options">

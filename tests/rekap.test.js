@@ -96,6 +96,27 @@ test("CSV bentuk rekap terbaca", () => {
   assert.equal(row.amount, 100000);
 });
 
+test("CSV summary-first terbaca walau baris ringkasan lebih pendek", () => {
+  const csv = [
+    "REKAP KAS",
+    "Pemasukan,0",
+    "Pengeluaran,125000",
+    "",
+    "TANGGAL,JUDUL,KATEGORI,PEMASUKAN,PENGELUARAN,KETERANGAN",
+    "02/12/2026,item contoh,pos contoh a,,125000,catatan",
+  ].join("\n");
+  const { rows } = readRekapTable({
+    fileName: "rekap.csv",
+    bytes: new TextEncoder().encode(csv),
+  });
+  const header = findRekapHeader(rows);
+  assert.ok(header);
+  const [row] = buildRekapRows({ rows, ...header });
+  assert.equal(row.valid, true);
+  assert.equal(row.amount, 125000);
+  assert.equal(row.pos, "pos contoh a");
+});
+
 test("buildRekapRows menerima headerIndex sesuai signature", () => {
   const rows = table([["2026-12-02", "item contoh", "pos contoh a", null, 125000, ""]]);
   const header = findRekapHeader(rows);

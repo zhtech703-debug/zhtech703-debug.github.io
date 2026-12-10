@@ -440,7 +440,7 @@ function buildExcelRekap(data, range) {
         name: "Rekap Kas",
         columns: [12, 30, 32, 14, 14, 40],
         rows,
-        freezeRows: 10,
+        freezeRows: 8,
       },
     ]),
     summary: `${report.rows.length} transaksi`,

@@ -1,4 +1,4 @@
-﻿# Rekap Kas (6 Kolom)
+# Rekap Kas (6 Kolom)
 
 Fitur ini menambah kolom **Pos** pada transaksi dan mendukung rekap kas dengan format:
 

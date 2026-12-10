@@ -115,13 +115,14 @@ export default function ImportRekapSheet({ open, onClose }) {
 
   const candidates = useMemo(() => {
     if (built.length === 0) return [];
-    const existing = new Set(transactions.map(transactionKey));
-    return built.map((row) => ({
-      ...row,
-      duplicate:
-        row.valid &&
-        existing.has(transactionKey(buildImportPayload(row, account))),
-    }));
+    const seen = new Set(transactions.map(transactionKey));
+    return built.map((row) => {
+      if (!row.valid) return { ...row, duplicate: false };
+      const key = transactionKey(buildImportPayload(row, account));
+      const duplicate = seen.has(key);
+      if (!duplicate) seen.add(key);
+      return { ...row, duplicate };
+    });
   }, [built, transactions, account]);
 
   const readyCount = candidates.filter(
@@ -201,10 +202,12 @@ export default function ImportRekapSheet({ open, onClose }) {
         .map((row) => buildImportPayload(row, account)),
     );
 
+    // Preview sudah menandai duplikat (termasuk intra-file) dan baris tidak valid.
+    // Baris itu tidak dikirim ke store; gabungkan agar ringkasan tetap jujur.
     setResult({
       imported: summary.imported,
-      duplicates: summary.duplicates,
-      invalid: summary.invalid,
+      duplicates: duplicateCount + summary.duplicates,
+      invalid: invalidCount + summary.invalid,
     });
   }
 
@@ -392,8 +395,9 @@ function PreviewView({
 
         {kasSelected && (
           <InfoNote tone="warning">
-            Saldo awal Rp0. Setelah impor saldo menjadi minus sebesar total
-            pengeluaran; ubah saldo awal di Kartu bila perlu.
+            Setelah impor, saldo rekening ini akan berkurang sebesar total
+            pengeluaran yang masuk. Jika saldo awal belum sesuai, ubah di menu
+            Kartu.
           </InfoNote>
         )}
       </div>

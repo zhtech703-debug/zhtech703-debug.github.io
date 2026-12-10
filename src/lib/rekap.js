@@ -1,5 +1,5 @@
 import { unzipSync } from "fflate";
-import { parseAmount, parseCsv, parseDate } from "./csv.js";
+import { parseAmount, parseDate } from "./csv.js";
 
 /**
  * Parser rekap kas 6 kolom (tanggal, judul, kategori/pos, pemasukan,
@@ -154,13 +154,88 @@ function readXlsxRows(bytes) {
   return parseSheetRows(new TextDecoder().decode(sheetFile), sharedStrings);
 }
 
-function readCsvRows(bytes) {
-  const text = new TextDecoder().decode(bytes);
-  const { headers, rows } = parseCsv(text);
-  return [headers, ...rows];
+function detectDelimiter(text) {
+  const firstLines = String(text ?? "")
+    .replace(/^\uFEFF/, "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 30);
+  const candidates = [",", ";", "\t", "|"];
+  let best = ",";
+  let bestScore = -1;
+  for (const delimiter of candidates) {
+    let score = 0;
+    for (const line of firstLines) {
+      let inQuotes = false;
+      let count = 1;
+      for (let i = 0; i < line.length; i += 1) {
+        const ch = line[i];
+        if (ch === '"') inQuotes = !inQuotes;
+        else if (!inQuotes && ch === delimiter) count += 1;
+      }
+      if (count > 1) score += count;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      best = delimiter;
+    }
+  }
+  return best;
 }
 
-/** Baca tabel rekap dari byte XLSX atau CSV menjadi array 2D. */
+function parseCsvRaw(text) {
+  const clean = String(text ?? "").replace(/^\uFEFF/, "");
+  const delimiter = detectDelimiter(clean);
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < clean.length; i += 1) {
+    const ch = clean[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (clean[i + 1] === '"') {
+          field += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === delimiter) {
+      row.push(field);
+      field = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && clean[i + 1] === "\n") i += 1;
+      row.push(field);
+      if (row.some((cell) => String(cell).trim() !== "")) rows.push(row);
+      row = [];
+      field = "";
+    } else {
+      field += ch;
+    }
+  }
+
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    if (row.some((cell) => String(cell).trim() !== "")) rows.push(row);
+  }
+  return rows;
+}
+
+function readCsvRows(bytes) {
+  const text = new TextDecoder("utf-8").decode(bytes);
+  return parseCsvRaw(text);
+}
+
 export function readRekapTable({ fileName, bytes }) {
   const name = String(fileName ?? "").toLowerCase();
   const rows = name.endsWith(".xlsx") ? readXlsxRows(bytes) : readCsvRows(bytes);

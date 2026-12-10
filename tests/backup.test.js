@@ -124,22 +124,22 @@ test("backup menyimpan pos dan tetap menerima backup lama", () => {
     transactions: [
       {
         id: "T1",
-        name: "Kopi pagi",
+        name: "Item contoh",
         category: "makan",
         amount: 30000,
         type: "expense",
         date: new Date(2026, 10, 4),
         account: "Kas Operasional",
         note: "tes",
-        pos: "kopi brifing pagi pegawai",
+        pos: "pos contoh a",
       },
     ],
   });
 
-  assert.equal(payload.transactions[0].pos, "kopi brifing pagi pegawai");
+  assert.equal(payload.transactions[0].pos, "pos contoh a");
   assert.equal(
     normalizeBackup(payload).transactions[0].pos,
-    "kopi brifing pagi pegawai",
+    "pos contoh a",
   );
 
   const legacy = JSON.parse(JSON.stringify(payload));

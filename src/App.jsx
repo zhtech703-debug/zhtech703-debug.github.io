@@ -171,6 +171,7 @@ export default function App() {
     setAddSheet((current) => ({ ...current, open: false }));
     setImportOpen(false);
     setDataOpen(false);
+    setBudgetOpen(false);
     setExportOpen(false);
     setCloudOpen(false);
     setRekapImportOpen(true);
