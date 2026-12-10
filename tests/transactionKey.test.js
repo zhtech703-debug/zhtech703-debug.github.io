@@ -4,11 +4,11 @@ import { transactionKey } from "../src/lib/transactionKey.js";
 
 const base = {
   date: new Date(2026, 11, 2, 0, 0),
-  name: "extra fooding",
-  amount: 150000,
+  name: "item contoh",
+  amount: 125000,
   account: "Kas Operasional",
   type: "expense",
-  pos: "backup restok tambahan",
+  pos: "pos contoh a",
   note: "petugas satu",
 };
 
@@ -19,6 +19,6 @@ test("pos dan note membedakan dua baris yang mirip", () => {
   );
   assert.notEqual(
     transactionKey(base),
-    transactionKey({ ...base, pos: "backup restok tambahan malam" }),
+    transactionKey({ ...base, pos: "pos contoh b" }),
   );
 });
