@@ -273,6 +273,7 @@ export function normalizeBackup(raw) {
           : accountName,
         ...(accountId ? { accountId } : {}),
         note: String(transaction?.note ?? "Dipulihkan dari backup"),
+        pos: String(transaction?.pos ?? "").trim().slice(0, 60),
         status: "Berhasil",
         source:
           transaction?.source === "manual"

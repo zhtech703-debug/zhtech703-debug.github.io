@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { saveBytes, shareBytes } from "../src/lib/backup.js";
+import {
+  buildBackup,
+  normalizeBackup,
+  saveBytes,
+  shareBytes,
+} from "../src/lib/backup.js";
 
 const bytes = new TextEncoder().encode("zhkas");
 const base = { fileName: "zhkas.json", bytes, mime: "application/json" };
@@ -110,4 +115,37 @@ test("Android keeps download-first behavior", async () => {
   });
   assert.deepEqual(result, { outcome: "downloaded" });
   assert.deepEqual(calls, ["download"]);
+});
+
+test("backup menyimpan pos dan tetap menerima backup lama", () => {
+  const payload = buildBackup({
+    accounts: [],
+    budgets: {},
+    transactions: [
+      {
+        id: "T1",
+        name: "Kopi pagi",
+        category: "makan",
+        amount: 30000,
+        type: "expense",
+        date: new Date(2026, 10, 4),
+        account: "Kas Operasional",
+        note: "tes",
+        pos: "kopi brifing pagi pegawai",
+      },
+    ],
+  });
+
+  assert.equal(payload.transactions[0].pos, "kopi brifing pagi pegawai");
+  assert.equal(
+    normalizeBackup(payload).transactions[0].pos,
+    "kopi brifing pagi pegawai",
+  );
+
+  const legacy = JSON.parse(JSON.stringify(payload));
+  delete legacy.transactions[0].pos;
+  assert.equal(normalizeBackup(legacy).transactions[0].pos, "");
+
+  legacy.transactions[0].pos = "x".repeat(80);
+  assert.equal(normalizeBackup(legacy).transactions[0].pos.length, 60);
 });

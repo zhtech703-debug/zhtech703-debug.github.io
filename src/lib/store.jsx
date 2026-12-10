@@ -398,6 +398,7 @@ function createTransaction(input, suffix = "") {
     note:
       input.note?.trim() ||
       (isIncome ? "Pemasukan dicatat manual" : "Pengeluaran dicatat manual"),
+    pos: String(input.pos ?? "").trim().slice(0, 60),
     status: "Berhasil",
     source: "manual",
   };
