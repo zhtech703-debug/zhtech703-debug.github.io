@@ -19,10 +19,17 @@ import {
 import { formatRupiah } from "./format.js";
 import { buildInsights } from "./insights.js";
 import { buildDocx, buildXlsx } from "./office.js";
+import { buildRekapReport } from "./rekapReport.js";
 import { localDateStamp, officeFileName } from "./backup.js";
 
 export const EXPORT_VARIANTS = {
   excel: [
+    {
+      id: "rekap",
+      title: "Rekap kas",
+      description:
+        "Tabel 6 kolom: tanggal, judul, kategori, pemasukan, pengeluaran, keterangan.",
+    },
     {
       id: "mutation",
       title: "Mutasi lengkap",
@@ -40,6 +47,12 @@ export const EXPORT_VARIANTS = {
     },
   ],
   pdf: [
+    {
+      id: "rekap",
+      title: "Rekap kas",
+      description:
+        "Tabel 6 kolom: tanggal, judul, kategori, pemasukan, pengeluaran, keterangan.",
+    },
     {
       id: "mutation",
       title: "Laporan mutasi",
@@ -76,6 +89,16 @@ export const EXPORT_VARIANTS = {
 };
 
 export function resolveExportRange(range, transactions, now = new Date()) {
+  if (range && typeof range === "object" && range.start && range.end) {
+    return {
+      id: "custom",
+      label:
+        range.label ??
+        `${localDateStamp(range.start)} - ${localDateStamp(range.end)}`,
+      start: startOfDay(range.start),
+      end: endOfDay(range.end),
+    };
+  }
   if (range === "all") {
     const times = transactions.map((transaction) => transaction.date.getTime());
     const earliest = times.length ? new Date(Math.min(...times)) : now;
@@ -365,6 +388,63 @@ function buildInsightList(data, now) {
     settings: data.settings,
     now,
   });
+}
+
+function buildExcelRekap(data, range) {
+  const resolved = resolveExportRange(range, data.transactions);
+  const report = buildRekapReport({
+    transactions: data.transactions,
+    start: resolved.start,
+    end: resolved.end,
+  });
+
+  const rows = [
+    [{ value: "REKAP KAS", kind: "title" }],
+    [`Periode ${resolved.label}`],
+    [],
+    ["Pemasukan", { value: report.income, kind: "currency" }],
+    ["Pengeluaran", { value: report.expense, kind: "currency" }],
+    ["Selisih", { value: report.difference, kind: "currency" }],
+    [],
+    [
+      { value: "TANGGAL", kind: "header" },
+      { value: "JUDUL", kind: "header" },
+      { value: "KATEGORI", kind: "header" },
+      { value: "PEMASUKAN", kind: "header" },
+      { value: "PENGELUARAN", kind: "header" },
+      { value: "KETERANGAN", kind: "header" },
+    ],
+    ...report.rows.map((row) => [
+      { value: localDateStamp(row.date), kind: "date" },
+      row.name,
+      row.pos,
+      row.income ? { value: row.income, kind: "currency" } : "",
+      row.expense ? { value: row.expense, kind: "currency" } : "",
+      { value: row.note, kind: "wrap" },
+    ]),
+    [
+      "TOTAL",
+      "",
+      "",
+      { value: report.income, kind: "currency" },
+      { value: report.expense, kind: "currency" },
+      "",
+    ],
+  ];
+
+  return {
+    fileName: officeFileName("rekap-kas", "xlsx"),
+    mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    bytes: buildXlsx([
+      {
+        name: "Rekap Kas",
+        columns: [12, 30, 32, 14, 14, 40],
+        rows,
+        freezeRows: 10,
+      },
+    ]),
+    summary: `${report.rows.length} transaksi`,
+  };
 }
 
 function buildExcelMutation(data, range) {
@@ -688,9 +768,10 @@ function buildWordDebts(data) {
   };
 }
 
-export async function createExport({ format, variant, data, range = "month" }) {
+export function createExport({ format, variant, data, range = "month" }) {
   if (format === "pdf") return buildPdfReport({ variant, data, range });
   if (format === "excel") {
+    if (variant === "rekap") return buildExcelRekap(data, range);
     if (variant === "monthly") return buildExcelMonthly(data);
     if (variant === "debts") return buildExcelDebts(data);
     return buildExcelMutation(data, range);
@@ -865,6 +946,49 @@ function buildReportModel({ variant, data, range = "month" }) {
           payment.note ?? "",
         ]),
         widths: [1.3, 2, 1.2, 1.5, 2.4],
+      },
+    );
+  } else if (variant === "rekap") {
+    const resolved = resolveExportRange(range, data.transactions, now);
+    const report = buildRekapReport({
+      transactions: data.transactions,
+      start: resolved.start,
+      end: resolved.end,
+    });
+    title = "Rekap Kas";
+    subtitle = `Periode ${resolved.label}`;
+    sections.push(
+      {
+        type: "table",
+        heading: "Ringkasan",
+        headers: ["Metrik", "Nilai"],
+        rows: [
+          ["Pemasukan", money(report.income)],
+          ["Pengeluaran", money(report.expense)],
+          ["Selisih", money(report.difference)],
+        ],
+        widths: [3, 2],
+      },
+      {
+        type: "table",
+        heading: "Rekap Kas",
+        headers: [
+          "Tanggal",
+          "Judul",
+          "Kategori",
+          "Pemasukan",
+          "Pengeluaran",
+          "Keterangan",
+        ],
+        rows: report.rows.map((row) => [
+          localDateStamp(row.date),
+          row.name,
+          row.pos,
+          row.income ? money(row.income) : "",
+          row.expense ? money(row.expense) : "",
+          row.note,
+        ]),
+        widths: [1.3, 3, 2, 1.8, 1.8, 3],
       },
     );
   } else {
@@ -1179,7 +1303,9 @@ export async function buildPdfReport(args) {
       ? "laporan-bulanan"
       : variant === "debts"
         ? "laporan-hutang"
-        : "laporan-mutasi";
+        : variant === "rekap"
+          ? "rekap-kas"
+          : "laporan-mutasi";
   return {
     fileName: officeFileName(prefix, "pdf"),
     mime: "application/pdf",
