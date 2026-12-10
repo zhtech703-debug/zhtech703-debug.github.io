@@ -148,15 +148,47 @@ function parseAmount(text) {
 
 function parseMerchant(text) {
   const lines = String(text || '').split(/\r?\n/).map((l) => l.replace(/[^\p{L}\p{N}\s&.'\-]/gu, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const skip = /^(struk|receipt|nota|invoice|bon|kasir|cashier|no\.|telp|phone|alamat|jl\.|jalan|tanggal|date|waktu|time|npwp|www\.|http|terima kasih|thank|bukti|transfer|berhasil|sukses)/i;
-  for (const line of lines.slice(0, 8)) {
+  const skip = /^(struk|receipt|nota|invoice|bon|kasir|cashier|no\.|telp|phone|alamat|jl\.|jalan|tanggal|date|waktu|time|npwp|www\.|http|terima kasih|thank|bukti|transfer|berhasil|sukses|bank|bsi|bca|bri|bni|mandiri|cimb|muamalat|permata|danamon|ocbc|btpn)/i;
+  // Prefer labeled recipient/name fields (bank transfer receipts).
+  const labelRe = /^(nama\s*penerima|penerima|nama\s*tujuan|tujuan|ke|kepada|nama|merchant|toko|nama\s*toko)\s*[:\-]\s*(.+)$/i;
+  for (const line of lines) {
+    const m = line.match(labelRe);
+    if (!m) continue;
+    const val = m[2].trim();
+    const letters = (val.match(/\p{L}/gu) || []).length;
+    if (letters >= 3 && val.length <= 60 && !/^\d+$/.test(val)) return val;
+  }
+  // Fallback: line after a standalone label.
+  for (let i = 0; i < lines.length - 1; i++) {
+    if (/^(nama\s*penerima|penerima|nama\s*tujuan|tujuan|ke|kepada|merchant|toko|nama\s*toko)$/i.test(lines[i])) {
+      const val = lines[i + 1].trim();
+      const letters = (val.match(/\p{L}/gu) || []).length;
+      if (letters >= 3 && val.length <= 60 && !/^\d+$/.test(val)) return val;
+    }
+  }
+  for (const line of lines.slice(0, 10)) {
     if (line.length < 3 || line.length > 40) continue;
     if (skip.test(line)) continue;
     if (/^\d+[\/\-\.\s\d:]*$/.test(line)) continue;
-    if (/^(total|jumlah|subtotal|tax|ppn|diskon|disc|change|kembali|nominal|saldo)/i.test(line)) continue;
+    if (/^(total|jumlah|subtotal|tax|ppn|diskon|disc|change|kembali|nominal|saldo|no\.?\s*ref|referensi|berita|catatan)/i.test(line)) continue;
     const letters = (line.match(/\p{L}/gu) || []).length;
     if (letters < 3) continue;
     return line;
+  }
+  return '';
+}
+
+function parseNote(text) {
+  const lines = String(text || '').split(/\r?\n/).map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  for (const line of lines) {
+    const m = line.match(/^(berita|catatan|keterangan|deskripsi|pesan)\s*[:\-]\s*(.+)$/i);
+    if (m && m[2].trim().length >= 2) return m[2].trim().slice(0, 120);
+  }
+  for (let i = 0; i < lines.length - 1; i++) {
+    if (/^(berita|catatan|keterangan|deskripsi|pesan)$/i.test(lines[i])) {
+      const val = lines[i + 1].trim();
+      if (val.length >= 2 && !/^(nominal|tanggal|penerima|tujuan|bank|no\.?\s*ref|referensi)$/i.test(val)) return val.slice(0, 120);
+    }
   }
   return '';
 }
@@ -166,5 +198,6 @@ export function parseReceiptText(text) {
   const amount = parseAmount(clean);
   const date = parseDate(clean);
   const name = parseMerchant(clean);
-  return { amount, date, name };
+  const note = parseNote(clean);
+  return { amount, date, name, note };
 }
