@@ -138,6 +138,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
       if (parsed.name && !name.trim()) { setName(parsed.name); filled++; }
       if (parsed.date) { setDateValue(toDateInputValue(parsed.date)); filled++; }
       if (parsed.name && !note.trim()) setNote(`Scan struk: ${parsed.name}`.slice(0, 120));
+      if (type !== "expense") setType("expense");
       setScanStatus(filled > 0 ? "Struk terbaca. Cek lalu simpan." : "Foto terbaca, tapi nominal/nama belum jelas. Isi manual ya.");
     } catch (err) {
       console.warn("OCR gagal", err);

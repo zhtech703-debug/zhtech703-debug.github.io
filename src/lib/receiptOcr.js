@@ -21,16 +21,58 @@ async function getWorker(onProgress) {
   return workerPromise;
 }
 
+async function preprocessImage(file) {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxDim = 1600;
+    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    // mild contrast/grayscale to help OCR
+    const img = ctx.getImageData(0, 0, w, h);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const g = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+      const c = Math.min(255, Math.max(0, (g - 128) * 1.15 + 128));
+      d[i] = d[i + 1] = d[i + 2] = c;
+    }
+    ctx.putImageData(img, 0, 0);
+    bitmap.close?.();
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+    return blob || file;
+  } catch {
+    return file;
+  }
+}
+
 export async function recognizeReceipt(file, onProgress) {
+  onProgress?.('Menyiapkan gambar...');
+  const input = await preprocessImage(file);
   const worker = await getWorker(onProgress);
-  const { data } = await worker.recognize(file);
+  const { data } = await worker.recognize(input);
   const text = String(data?.text || '');
   return { text, parsed: parseReceiptText(text) };
 }
 
 function normalizeNumber(raw) {
   if (!raw) return 0;
-  const digits = String(raw).replace(/[^\d]/g, '');
+  let s = String(raw).trim().toLowerCase();
+  s = s.replace(/rp/g, '').replace(/\s/g, '');
+  // handle 1.234.567 or 1,234,567 or 1.234,00
+  if (/,(\d{2})$/.test(s) && /\./.test(s)) {
+    // indonesian decimal style 1.234,00
+    s = s.replace(/\./g, '').replace(/,\d{2}$/, '');
+  } else {
+    s = s.replace(/[.,](?=\d{3}(\D|$))/g, '');
+    s = s.replace(/[.,]\d{2}$/, '');
+  }
+  const digits = s.replace(/[^\d]/g, '');
   if (!digits) return 0;
   return Number(digits);
 }
@@ -39,12 +81,15 @@ function parseDate(text) {
   const patterns = [
     /\b(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})\b/,
     /\b(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})\b/,
+    /\b(\d{1,2})\s+(jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)\w*\s+(\d{2,4})\b/i,
   ];
+  const months = {jan:1,feb:2,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,agu:8,aug:8,sep:9,okt:10,oct:10,nov:11,des:12,dec:12};
   for (const re of patterns) {
     const m = text.match(re);
     if (!m) continue;
     let y, mo, d;
     if (m[1].length === 4) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else if (isNaN(Number(m[2]))) { d = +m[1]; mo = months[String(m[2]).slice(0,3).toLowerCase()] || 0; y = +m[3]; if (y < 100) y += 2000; }
     else { d = +m[1]; mo = +m[2]; y = +m[3]; if (y < 100) y += 2000; }
     if (y >= 2000 && y <= 2100 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
       const dt = new Date(y, mo - 1, d, 12, 0, 0);
@@ -57,42 +102,45 @@ function parseDate(text) {
 function parseAmount(text) {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const candidates = [];
-  const totalRe = /(total|jumlah|grand\s*total|bayar|amount|tagihan|subtotal|sub\s*total)\D{0,20}(rp\s*)?([0-9][0-9.,\s]{2,})/i;
+  const totalRe = /(total\s*bayar|total|jumlah|grand\s*total|bayar|amount|tagihan|tunai|cash|subtotal|sub\s*total)\s*[:=]?\s*(rp\s*)?([0-9][0-9.,\s]{2,})/i;
   for (const line of lines) {
     const m = line.match(totalRe);
     if (m) {
       const n = normalizeNumber(m[3]);
-      if (n >= 100 && n <= 1000000000) candidates.push({ n, score: 100 + Math.min(line.length, 30) });
+      if (n >= 100 && n <= 1000000000) candidates.push({ n, score: 120 + (/(grand\s*total|total\s*bayar|jumlah|bayar)/i.test(m[1]) ? 20 : 0) });
     }
   }
-  // fallback: any currency-like number
-  const moneyRe = /(rp\s*)?([0-9]{1,3}(?:[.,\s][0-9]{3})+|[0-9]{4,})/gi;
+  const moneyRe = /(rp\s*)?([0-9]{1,3}(?:[.,\s][0-9]{3})+(?:[.,]\d{2})?|[0-9]{4,})/gi;
   let m;
   while ((m = moneyRe.exec(text))) {
     const n = normalizeNumber(m[2]);
-    if (n >= 500 && n <= 1000000000) candidates.push({ n, score: n > 100000 ? 5 : 1 });
+    if (n >= 500 && n <= 1000000000) candidates.push({ n, score: n > 100000 ? 8 : 2 });
   }
   if (!candidates.length) return 0;
-  // prefer explicit total, else largest plausible amount
   candidates.sort((a, b) => b.score - a.score || b.n - a.n);
+  // avoid picking very large "strange" number if a total exists
   return candidates[0].n;
 }
 
 function parseMerchant(text) {
-  const lines = text.split(/\r?\n/).map((l) => l.replace(/[^\p{L}\p{N}\s&.'-]/gu, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const skip = /^(struk|receipt|nota|invoice|bon|kasir|cashier|no\.|telp|phone|alamat|jl\.|jalan|tanggal|date|waktu|time|npwp)/i;
-  for (const line of lines.slice(0, 6)) {
+  const lines = text.split(/\r?\n/).map((l) => l.replace(/[^\p{L}\p{N}\s&.'\-]/gu, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const skip = /^(struk|receipt|nota|invoice|bon|kasir|cashier|no\.|telp|phone|alamat|jl\.|jalan|tanggal|date|waktu|time|npwp|www\.|http|terima kasih|thank)/i;
+  for (const line of lines.slice(0, 8)) {
     if (line.length < 3 || line.length > 40) continue;
     if (skip.test(line)) continue;
     if (/^\d+[\/\-\.\s\d:]*$/.test(line)) continue;
+    if (/^(total|jumlah|subtotal|tax|ppn|diskon|disc|change|kembali)/i.test(line)) continue;
+    const letters = (line.match(/\p{L}/gu) || []).length;
+    if (letters < 3) continue;
     return line;
   }
   return '';
 }
 
 export function parseReceiptText(text) {
-  const amount = parseAmount(text || '');
-  const date = parseDate(text || '');
-  const name = parseMerchant(text || '');
+  const clean = String(text || '');
+  const amount = parseAmount(clean);
+  const date = parseDate(clean);
+  const name = parseMerchant(clean);
   return { amount, date, name };
 }
