@@ -234,11 +234,19 @@ export default function App() {
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[340px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(72,146,214,0.17),rgba(72,146,214,0.03)_48%,transparent_74%)]"
+            className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_70%_45%_at_50%_-8%,rgba(120,190,255,0.28),rgba(70,140,255,0.08)_42%,transparent_72%),radial-gradient(circle_at_18%_28%,rgba(103,228,184,0.10),transparent_28%),radial-gradient(circle_at_82%_72%,rgba(255,190,120,0.08),transparent_26%),linear-gradient(180deg,#07111d_0%,#050a14_45%,#04070d_100%)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 opacity-[0.16] [background-image:linear-gradient(rgba(255,255,255,.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.035)_1px,transparent_1px)] [background-size:46px_46px] [mask-image:linear-gradient(to_bottom,black,transparent_58%)]"
+            className="pointer-events-none absolute -top-24 left-[-10%] z-0 h-[320px] w-[320px] rounded-full bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.22),rgba(155,217,255,0.10)_28%,transparent_68%)] blur-2xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-[28%] right-[-8%] z-0 h-[260px] w-[260px] rounded-full bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.14),rgba(103,228,184,0.10)_30%,transparent_70%)] blur-2xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 opacity-[0.10] [background-image:linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] [background-size:52px_52px] [mask-image:linear-gradient(to_bottom,black,transparent_68%)]"
           />
 
           {isNative && (
@@ -251,7 +259,7 @@ export default function App() {
           {!isNative && <StatusBar />}
           <div
             aria-hidden="true"
-            className="top-shade pointer-events-none absolute inset-x-0 top-0 z-0 h-[72px] bg-[linear-gradient(to_bottom,#060A12_0%,#060A12_38%,rgba(6,10,18,0.88)_70%,transparent_100%)]"
+            className="top-shade pointer-events-none absolute inset-x-0 top-0 z-0 h-[84px] bg-[linear-gradient(to_bottom,rgba(5,10,18,0.92)_0%,rgba(5,10,18,0.55)_46%,transparent_100%)]"
           />
 
           <div
@@ -311,7 +319,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="nav-dock pointer-events-none absolute inset-x-0 bottom-0 z-40 bg-gradient-to-t from-[#05080F] via-[#05080F]/90 to-transparent px-4 pb-[calc(env(safe-area-inset-bottom)+14px)] pt-10">
+          <div className="nav-dock pointer-events-none absolute inset-x-0 bottom-0 z-40 bg-gradient-to-t from-[rgba(4,7,13,0.82)] via-[rgba(4,7,13,0.30)] to-transparent px-4 pb-[calc(env(safe-area-inset-bottom)+14px)] pt-10">
             <div className="pointer-events-auto">
               <BottomNav
                 activeTab={activeTab}

@@ -50,18 +50,18 @@ export function SheetShell({
         type="button"
         aria-label={`Tutup ${label ?? "panel"}`}
         onClick={onClose}
-        className="backdrop-in absolute inset-0 bg-[#02050A]/80 backdrop-blur-[3px]"
+        className="backdrop-in absolute inset-0 bg-[#02050A]/58 backdrop-blur-[6px]"
       />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-label={label ?? title}
-        className="sheet-up sheet-panel app-scroll relative overflow-y-auto overscroll-contain rounded-t-[34px] border-t border-white/[0.18] bg-[#080D16]/72 pb-8 shadow-[0_-30px_80px_rgba(0,0,0,.6)] backdrop-blur-2xl"
+        className="sheet-up sheet-panel app-scroll relative overflow-y-auto overscroll-contain rounded-t-[34px] border-t border-white/[0.22] bg-[rgba(18,24,36,0.42)] pb-8 shadow-[0_-30px_90px_rgba(0,0,0,.55)] backdrop-blur-[22px] backdrop-saturate-[180%]"
         style={{ maxHeight }}
       >
-        <div className="sheet-grabber sticky top-0 z-20 flex justify-center bg-gradient-to-b from-[#080D16] via-[#080D16] to-transparent pb-2 pt-3">
-          <span className="h-1 w-10 rounded-full bg-white/15" />
+        <div className="sheet-grabber sticky top-0 z-20 flex justify-center bg-gradient-to-b from-[rgba(18,24,36,0.72)] via-[rgba(18,24,36,0.35)] to-transparent pb-2 pt-3">
+          <span className="h-1 w-10 rounded-full bg-white/25" />
         </div>
         <button
           type="button"
