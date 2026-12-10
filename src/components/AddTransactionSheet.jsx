@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
   CalendarDays,
+  Camera,
   Check,
   Landmark,
+  Loader2,
   ShieldCheck,
   StickyNote,
   Tag,
@@ -47,6 +49,9 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
   const [dateValue, setDateValue] = useState(toDateInputValue(new Date()));
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
+  const [scanStatus, setScanStatus] = useState("");
+  const [scanning, setScanning] = useState(false);
+  const fileRef = useRef(null);
 
   const categories = type === "income" ? ["pemasukan"] : expenseCategories;
   const amount = Number(amountDigits || 0);
@@ -103,6 +108,8 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
     setDateValue(toDateInputValue(new Date()));
     setNote("");
     setError("");
+    setScanStatus("");
+    setScanning(false);
   }, [open, initialType, accounts]);
 
   useEffect(() => {
@@ -115,6 +122,31 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open, onClose]);
+
+  async function handleScanFile(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setScanning(true);
+    setScanStatus("Membaca foto struk...");
+    setError("");
+    try {
+      const { recognizeReceipt } = await import("../lib/receiptOcr");
+      const { parsed } = await recognizeReceipt(file, (msg) => setScanStatus(`Membaca foto struk... ${msg}`));
+      let filled = 0;
+      if (parsed.amount > 0) { setAmountDigits(String(parsed.amount)); filled++; }
+      if (parsed.name && !name.trim()) { setName(parsed.name); filled++; }
+      if (parsed.date) { setDateValue(toDateInputValue(parsed.date)); filled++; }
+      if (parsed.name && !note.trim()) setNote(`Scan struk: ${parsed.name}`.slice(0, 120));
+      setScanStatus(filled > 0 ? "Struk terbaca. Cek lalu simpan." : "Foto terbaca, tapi nominal/nama belum jelas. Isi manual ya.");
+    } catch (err) {
+      console.warn("OCR gagal", err);
+      setScanStatus("");
+      setError("Gagal membaca foto struk. Coba foto lebih jelas atau isi manual.");
+    } finally {
+      setScanning(false);
+    }
+  }
 
   const previewDate = useMemo(() => {
     if (!dateValue) return new Date();
@@ -211,6 +243,29 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
           <p className="mt-1 text-[11px] font-medium text-slate-400">
             Data hanya masuk ke perangkat ini. Tidak ada PIN, OTP, atau nomor rekening.
           </p>
+
+          <div className="mt-4 flex items-center gap-2">
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleScanFile}
+            />
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={scanning}
+              className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-3.5 py-2 text-[9px] font-semibold text-slate-200 transition hover:bg-white/[0.08] disabled:opacity-60"
+            >
+              {scanning ? <Loader2 size={13} className="animate-spin" /> : <Camera size={13} />}
+              {scanning ? "Membaca struk..." : "Scan foto struk"}
+            </button>
+            <span className="text-[8px] text-slate-500">Isi otomatis nominal/nama/tanggal</span>
+          </div>
+          {scanStatus && (
+            <p className="mt-2 text-[8.5px] font-medium text-sky-100/80">{scanStatus}</p>
+          )}
 
           <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-[18px] border border-white/[0.06] bg-white/[0.028] p-1.5">
             <button
