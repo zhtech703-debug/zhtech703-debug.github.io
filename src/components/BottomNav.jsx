@@ -52,9 +52,15 @@ export default function BottomNav({ activeTab, onChange, wide = false }) {
     >
       <div
         aria-hidden="true"
-        className="nav-indicator absolute inset-y-1.5 left-1.5 w-[calc((100%_-_20px)/5)] rounded-[19px] border transition-transform duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-        style={indicatorStyle}
-      />
+        className={`nav-indicator absolute rounded-[19px] border ${wide ? "left-1.5 right-1.5" : "inset-y-1.5 left-1.5 w-[calc((100%_-_20px)/5)]"}`}
+        style={{
+          ...indicatorStyle,
+          transition: "transform 560ms cubic-bezier(0.34, 1.56, 0.64, 1), width 300ms ease, height 300ms ease",
+        }}
+      >
+        <span className="absolute inset-x-3 top-0 h-px bg-white/45" />
+        <span className="absolute left-1/2 top-1/2 h-5 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent)]/18 blur-md" />
+      </div>
       <div
         className={`relative grid ${
           wide ? "h-full grid-cols-1 grid-rows-5" : "grid-cols-5"
@@ -77,12 +83,14 @@ export default function BottomNav({ activeTab, onChange, wide = false }) {
                 active ? "text-white" : "text-slate-500 hover:text-slate-300"
               }`}
             >
-              <Icon
-                size={wide ? 17 : 16}
-                strokeWidth={active ? 2.2 : 1.8}
-                className={active ? "nav-icon-active" : ""}
-              />
-              <span className="block max-w-full truncate font-semibold tracking-[0.015em]">
+              <span className={`relative grid place-items-center transition-all duration-500 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] ${active ? (wide ? "scale-105" : "-translate-y-0.5 scale-110") : "scale-100"}`}>
+                <Icon
+                  size={wide ? 17 : 16}
+                  strokeWidth={active ? 2.2 : 1.8}
+                  className={active ? "nav-icon-active" : ""}
+                />
+              </span>
+              <span className={`block max-w-full truncate tracking-[0.015em] transition-all duration-300 ${active ? "font-semibold text-slate-100" : "font-medium"}`}>
                 {tab.label}
               </span>
             </button>
