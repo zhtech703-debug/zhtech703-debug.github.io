@@ -16,6 +16,7 @@ import Debts from "./components/Debts";
 import DetailSheet from "./components/DetailSheet";
 import ExportSheet from "./components/ExportSheet";
 import ImportCsvSheet from "./components/ImportCsvSheet";
+import ImportRekapSheet from "./components/ImportRekapSheet";
 import Overview from "./components/Overview";
 import Recap from "./components/Recap";
 import Settings from "./components/Settings";
@@ -36,6 +37,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [addSheet, setAddSheet] = useState({ open: false, type: "expense" });
   const [importOpen, setImportOpen] = useState(false);
+  const [rekapImportOpen, setRekapImportOpen] = useState(false);
   const [dataOpen, setDataOpen] = useState(false);
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -162,6 +164,16 @@ export default function App() {
     setImportOpen(true);
   }, []);
 
+  const openRekapImport = useCallback(() => {
+    setSelectedTransaction(null);
+    setAddSheet((current) => ({ ...current, open: false }));
+    setImportOpen(false);
+    setDataOpen(false);
+    setExportOpen(false);
+    setCloudOpen(false);
+    setRekapImportOpen(true);
+  }, []);
+
   const openDataSheet = useCallback(() => {
     setSelectedTransaction(null);
     setAddSheet((current) => ({ ...current, open: false }));
@@ -266,6 +278,7 @@ export default function App() {
                   searchQuery={searchQuery}
                   onSearchChange={setSearchQuery}
                   onSelectTransaction={setSelectedTransaction}
+                  onImportRekap={openRekapImport}
                 />
               )}
               {activeTab === "recap" && (
@@ -337,6 +350,10 @@ export default function App() {
           <ImportCsvSheet
             open={importOpen}
             onClose={() => setImportOpen(false)}
+          />
+          <ImportRekapSheet
+            open={rekapImportOpen}
+            onClose={() => setRekapImportOpen(false)}
           />
           <DataSheet open={dataOpen} onClose={() => setDataOpen(false)} />
           <BudgetSheet

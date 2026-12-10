@@ -3,6 +3,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   CalendarDays,
+  FileUp,
   Search,
   X,
 } from "lucide-react";
@@ -32,6 +33,7 @@ export default function Transactions({
   searchQuery,
   onSearchChange,
   onSelectTransaction,
+  onImportRekap,
 }) {
   const {
     historyDays,
@@ -88,9 +90,19 @@ export default function Transactions({
               {historyDays} hari terakhir · {transactions.length} transaksi
             </p>
           </div>
-          <div className="mt-1 flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.035] px-3 py-2 text-[9px] font-medium text-slate-400">
-            <CalendarDays size={12} strokeWidth={1.9} className="text-glacier" />
-            {historyDays} hari
+          <div className="mt-1 flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onImportRekap}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.035] px-3 py-2 text-[9px] font-medium text-slate-400 transition hover:border-white/[0.12] hover:text-slate-200"
+            >
+              <FileUp size={12} strokeWidth={1.9} className="text-glacier" />
+              Impor rekap
+            </button>
+            <div className="flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.035] px-3 py-2 text-[9px] font-medium text-slate-400">
+              <CalendarDays size={12} strokeWidth={1.9} className="text-glacier" />
+              {historyDays} hari
+            </div>
           </div>
         </div>
 
