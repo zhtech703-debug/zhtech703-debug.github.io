@@ -57,6 +57,41 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
     [transactions],
   );
 
+  const recentTemplates = useMemo(() => {
+    const seen = new Set();
+    const out = [];
+    for (const tx of transactions) {
+      const sameKind = type === "income" ? tx.type === "income" : tx.type === "expense";
+      if (!sameKind) continue;
+      const key = `${tx.name.toLowerCase()}|${tx.category}|${tx.pos ?? ""}|${tx.account}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(tx);
+      if (out.length >= 4) break;
+    }
+    return out;
+  }, [transactions, type]);
+
+  const titleSuggestions = useMemo(() => {
+    const q = name.trim().toLowerCase();
+    const pool = transactions
+      .filter((tx) => (type === "income" ? tx.type === "income" : tx.type === "expense"))
+      .map((tx) => tx.name);
+    const unique = [...new Set(pool)];
+    const filtered = q ? unique.filter((n) => n.toLowerCase().includes(q) && n.toLowerCase() !== q) : unique;
+    return filtered.slice(0, 4);
+  }, [transactions, type, name]);
+
+  function applyTemplate(tx) {
+    setName(tx.name);
+    if (tx.category !== "pemasukan") setCategory(tx.category);
+    setPos(tx.pos ?? "");
+    setAccount(tx.account);
+    setAmountDigits(String(Math.round(tx.amount || 0)));
+    setNote(tx.note && !/dicatat manual|diimpor dari rekap kas/i.test(tx.note) ? tx.note : "");
+    setError("");
+  }
+
   useEffect(() => {
     if (!open) return;
     setType(initialType);
@@ -260,7 +295,42 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
               placeholder="Contoh: Kopi Kenangan"
               className="mt-1.5 w-full bg-transparent text-[12.5px] font-medium text-white outline-none placeholder:text-slate-600"
             />
+            {name.trim() && titleSuggestions.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {titleSuggestions.map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    onClick={() => { setName(suggestion); setError(""); }}
+                    className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[8px] font-medium text-slate-400 transition hover:border-white/[0.16] hover:text-slate-200"
+                  >
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
+
+          {recentTemplates.length > 0 && (
+            <div className="mt-3">
+              <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                Terakhir dipakai
+              </p>
+              <div className="mt-2 flex gap-2 overflow-x-auto pb-0.5">
+                {recentTemplates.map((tx) => (
+                  <button
+                    key={`${tx.id}-tpl`}
+                    type="button"
+                    onClick={() => applyTemplate(tx)}
+                    className="shrink-0 rounded-[14px] border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-left transition hover:border-sky-200/20 hover:bg-white/[0.05] active:scale-[0.98]"
+                  >
+                    <p className="max-w-[120px] truncate text-[9.5px] font-medium text-slate-200">{tx.name}</p>
+                    <p className="mt-0.5 text-[8px] text-slate-500 tabular-nums">{formatRupiah(tx.amount)}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="mt-3 rounded-[20px] border border-white/[0.07] bg-white/[0.025] px-3.5 py-3 focus-within:border-sky-200/25">
             <label
