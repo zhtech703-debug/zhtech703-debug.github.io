@@ -35,8 +35,8 @@ test("rentang objek dipakai apa adanya", () => {
   assert.equal(resolved.end.getHours(), 23);
 });
 
-test("ekspor Excel rekap memuat header dan total", () => {
-  const result = createExport({
+test("ekspor Excel rekap memuat header dan total", async () => {
+  const result = await createExport({
     format: "excel",
     variant: "rekap",
     data: { transactions },

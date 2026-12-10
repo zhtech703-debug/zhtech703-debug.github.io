@@ -768,7 +768,7 @@ function buildWordDebts(data) {
   };
 }
 
-export function createExport({ format, variant, data, range = "month" }) {
+export async function createExport({ format, variant, data, range = "month" }) {
   if (format === "pdf") return buildPdfReport({ variant, data, range });
   if (format === "excel") {
     if (variant === "rekap") return buildExcelRekap(data, range);
