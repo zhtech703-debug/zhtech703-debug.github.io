@@ -5,6 +5,7 @@ import {
   PieChart,
   Settings as SettingsIcon,
 } from "lucide-react";
+import { LiquidGlassSurface } from "./liquid-glass/LiquidGlass";
 
 const tabs = [
   { id: "overview", label: "Beranda", icon: LayoutDashboard },
@@ -35,9 +36,17 @@ export default function BottomNav({ activeTab, onChange, wide = false }) {
       };
 
   return (
-    <nav
+    <LiquidGlassSurface
+      as="nav"
       aria-label="Navigasi utama"
-      className={`main-nav glass-dock relative rounded-[25px] p-1.5 ${
+      variant="clear"
+      radius={25}
+      blur={7}
+      saturation={195}
+      refractionScale={18}
+      bezelWidth={18}
+      interactive={false}
+      className={`main-nav glass-dock relative p-1.5 ${
         wide ? "h-[330px] w-full" : ""
       }`}
     >
@@ -80,6 +89,6 @@ export default function BottomNav({ activeTab, onChange, wide = false }) {
           );
         })}
       </div>
-    </nav>
+    </LiquidGlassSurface>
   );
 }
