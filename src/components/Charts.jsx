@@ -123,8 +123,8 @@ export function CashflowChart({ data = [], height = 152 }) {
       <text
         x={padding.left}
         y={height - 4}
-        fill="rgba(148,163,184,0.72)"
-        fontSize="8"
+        fill="rgba(148,163,184,0.85)"
+        fontSize="9.5"
       >
         {data[0]?.label}
       </text>
@@ -132,8 +132,8 @@ export function CashflowChart({ data = [], height = 152 }) {
         x={width / 2}
         y={height - 4}
         textAnchor="middle"
-        fill="rgba(148,163,184,0.72)"
-        fontSize="8"
+        fill="rgba(148,163,184,0.85)"
+        fontSize="9.5"
       >
         {data[Math.floor((data.length - 1) / 2)]?.label}
       </text>
@@ -141,8 +141,8 @@ export function CashflowChart({ data = [], height = 152 }) {
         x={width - padding.right}
         y={height - 4}
         textAnchor="end"
-        fill="rgba(148,163,184,0.72)"
-        fontSize="8"
+        fill="rgba(148,163,184,0.85)"
+        fontSize="9.5"
       >
         {last.label}
       </text>
@@ -218,8 +218,8 @@ export function MonthlyBars({ data = [], height = 158 }) {
               x={center}
               y={height - 5}
               textAnchor="middle"
-              fill="rgba(148,163,184,0.72)"
-              fontSize="8"
+              fill="rgba(148,163,184,0.85)"
+              fontSize="9.5"
             >
               {item.label}
             </text>
@@ -292,10 +292,10 @@ export function CategoryDonut({ data = [], size = 132, total = 0 }) {
         })}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-600">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
           Total
         </p>
-        <p className="mt-1 max-w-[92px] text-[13px] font-semibold leading-tight tracking-[-0.03em] text-white tabular-nums">
+        <p className="mt-1 max-w-[92px] text-[13.5px] font-semibold leading-tight tracking-[-0.03em] text-white tabular-nums">
           {formatRupiahCompact(total)}
         </p>
       </div>
@@ -309,7 +309,7 @@ function EmptyChart({ height }) {
       className="grid place-items-center rounded-[16px] border border-dashed border-white/[0.07] bg-white/[0.015]"
       style={{ height }}
     >
-      <p className="text-[9px] font-medium text-slate-600">
+      <p className="text-[11px] font-medium text-slate-400">
         Belum ada data untuk grafik ini.
       </p>
     </div>

@@ -124,8 +124,8 @@ export default function ExportSheet({ open, onClose, onNotify }) {
       title="Ekspor data"
       subtitle="Buat file PDF, Word, atau Excel langsung di perangkat, lalu bagikan lewat share sheet perangkat (termasuk Gmail/Files)."
       badge={
-        <span className="inline-flex items-center gap-1 rounded-full border border-mint/[0.14] bg-mint/[0.07] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-mint">
-          <Sparkles size={10} strokeWidth={2.1} />
+        <span className="inline-flex items-center gap-1 rounded-full border border-mint/[0.14] bg-mint/[0.07] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-mint">
+          <Sparkles size={11} strokeWidth={2.1} />
           Offline
         </span>
       }
@@ -143,7 +143,7 @@ export default function ExportSheet({ open, onClose, onNotify }) {
       </div>
 
       <div className="mt-4">
-        <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
           Jenis laporan
         </p>
         <div className="mt-2 space-y-2">
@@ -169,16 +169,16 @@ export default function ExportSheet({ open, onClose, onNotify }) {
                   }`}
                 >
                   {format === "excel" ? (
-                    <FileUp size={14} strokeWidth={2} />
+                    <FileUp size={15} strokeWidth={2} />
                   ) : (
-                    <FileText size={14} strokeWidth={2} />
+                    <FileText size={15} strokeWidth={2} />
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[10px] font-semibold">
+                  <span className="block text-[11.5px] font-semibold">
                     {item.title}
                   </span>
-                  <span className="mt-0.5 block text-[8.5px] font-medium text-slate-500">
+                  <span className="mt-0.5 block text-[10.5px] font-medium text-slate-400">
                     {item.description}
                   </span>
                 </span>
@@ -199,21 +199,21 @@ export default function ExportSheet({ open, onClose, onNotify }) {
           {range === "custom" && (
             <div className="mt-3 grid grid-cols-2 gap-2.5">
               <label className="block">
-                <span className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">Mulai</span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Mulai</span>
                 <input
                   type="date"
                   value={customStart}
                   onChange={(event) => setCustomStart(event.target.value)}
-                  className="mt-1.5 w-full rounded-[14px] border border-white/[0.08] bg-[#0B1322] px-3 py-2.5 text-[10px] font-medium text-slate-200 outline-none transition focus:border-sky-200/30"
+                  className="mt-1.5 w-full rounded-[14px] border border-white/[0.08] bg-[#0B1322] px-3 py-2.5 text-[11px] font-medium text-slate-200 outline-none transition focus:border-sky-200/30"
                 />
               </label>
               <label className="block">
-                <span className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">Sampai</span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Sampai</span>
                 <input
                   type="date"
                   value={customEnd}
                   onChange={(event) => setCustomEnd(event.target.value)}
-                  className="mt-1.5 w-full rounded-[14px] border border-white/[0.08] bg-[#0B1322] px-3 py-2.5 text-[10px] font-medium text-slate-200 outline-none transition focus:border-sky-200/30"
+                  className="mt-1.5 w-full rounded-[14px] border border-white/[0.08] bg-[#0B1322] px-3 py-2.5 text-[11px] font-medium text-slate-200 outline-none transition focus:border-sky-200/30"
                 />
               </label>
             </div>
@@ -235,12 +235,12 @@ export default function ExportSheet({ open, onClose, onNotify }) {
       {result && (
         <div className="mt-3 rounded-[18px] border border-mint/[0.12] bg-mint/[0.05] px-3.5 py-3">
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={13} className="text-mint" />
-            <p className="truncate text-[9.5px] font-semibold text-slate-200">
+            <CheckCircle2 size={14} className="text-mint" />
+            <p className="truncate text-[11px] font-semibold text-slate-200">
               {result.fileName}
             </p>
           </div>
-          <p className="mt-1 text-[8.5px] font-medium text-slate-500">
+          <p className="mt-1 text-[10.5px] font-medium text-slate-400">
             {result.summary}
           </p>
         </div>
@@ -254,17 +254,17 @@ export default function ExportSheet({ open, onClose, onNotify }) {
           type="button"
           onClick={handleGenerate}
           disabled={busy}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-[16px] bg-[#CFEDFF] py-3.5 text-[9.5px] font-bold text-[#07131F] transition hover:bg-[#E2F6FF] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-[16px] bg-[#CFEDFF] py-3.5 text-[11px] font-bold text-[#07131F] transition hover:bg-[#E2F6FF] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
         >
-          <Download size={13} strokeWidth={2.2} />
+          <Download size={14} strokeWidth={2.2} />
           {busy
             ? "Menyiapkan file…"
             : "Buat & bagikan file"}
         </button>
       </div>
 
-      <div className="mt-3 flex items-center justify-center gap-1.5 text-[8px] font-medium text-slate-600">
-        <Share2 size={10} strokeWidth={1.9} />
+      <div className="mt-3 flex items-center justify-center gap-1.5 text-[10px] font-medium text-slate-400">
+        <Share2 size={11} strokeWidth={1.9} />
         Jika share sheet tidak tersedia, file otomatis diunduh.
       </div>
     </SheetShell>

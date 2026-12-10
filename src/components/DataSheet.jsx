@@ -376,7 +376,7 @@ export default function DataSheet({ open, onClose }) {
   }
 
   return (
-    <div className="absolute inset-0 z-[96] flex flex-col justify-end">
+    <div className="sheet-layer absolute inset-0 z-[96] flex flex-col justify-end">
       <button
         type="button"
         aria-label="Tutup data dan privasi"
@@ -388,27 +388,27 @@ export default function DataSheet({ open, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label="Data dan privasi"
-        className="sheet-up app-scroll relative max-h-[94%] overflow-y-auto overscroll-contain rounded-t-[34px] border-t border-white/[0.11] bg-[#080D16]/72 backdrop-blur-2xl pb-8 shadow-[0_-30px_80px_rgba(0,0,0,.6)]"
+        className="sheet-up sheet-panel app-scroll relative max-h-[94%] overflow-y-auto overscroll-contain rounded-t-[34px] border-t border-white/[0.11] bg-[#080D16]/72 backdrop-blur-2xl pb-8 shadow-[0_-30px_80px_rgba(0,0,0,.6)]"
       >
-        <div className="sticky top-0 z-20 flex justify-center bg-gradient-to-b from-[#080D16] via-[#080D16] to-transparent pb-2 pt-3">
+        <div className="sheet-grabber sticky top-0 z-20 flex justify-center bg-gradient-to-b from-[#080D16] via-[#080D16] to-transparent pb-2 pt-3">
           <span className="h-1 w-10 rounded-full bg-white/15" />
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Tutup"
-          className="absolute right-4 top-4 z-30 grid h-8 w-8 place-items-center rounded-full border border-white/[0.07] bg-white/[0.04] text-slate-400 transition hover:bg-white/[0.08] hover:text-white"
+          className="absolute right-4 top-4 z-30 grid h-9 w-9 place-items-center rounded-full border border-white/[0.07] bg-white/[0.04] text-slate-400 transition hover:bg-white/[0.08] hover:text-white"
         >
-          <X size={14} strokeWidth={2} />
+          <X size={15} strokeWidth={2} />
         </button>
 
         <div className="px-5 pt-3">
-          <div className="flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full border border-mint/[0.14] bg-mint/[0.07] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-mint">
-              <ShieldCheck size={10} strokeWidth={2.1} />
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full border border-mint/[0.14] bg-mint/[0.07] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-mint">
+              <ShieldCheck size={11} strokeWidth={2.1} />
               Tetap di perangkat
             </span>
-            <span className="text-[8.5px] font-medium text-slate-600">
+            <span className="text-[10.5px] font-medium text-slate-400">
               cloud opsional
             </span>
           </div>
@@ -416,7 +416,7 @@ export default function DataSheet({ open, onClose }) {
           <h2 className="mt-3 text-[22px] font-semibold tracking-[-0.035em] text-white">
             Data &amp; privasi<span className="text-glacier">.</span>
           </h2>
-          <p className="mt-1 text-[9.5px] font-medium leading-relaxed text-slate-500">
+          <p className="mt-1 text-[11px] font-medium leading-relaxed text-slate-400">
             Buat salinan, pulihkan, atau ekspor catatan. Semua file dibuat dan
             dibaca di browser ini. Termasuk {debts.length} catatan hutang/piutang.
           </p>
@@ -433,18 +433,18 @@ export default function DataSheet({ open, onClose }) {
                 <Download size={15} strokeWidth={1.9} />
               </span>
               <div>
-                <p className="text-[11px] font-semibold text-slate-200">
+                <p className="text-[12px] font-semibold text-slate-200">
                   Backup
                 </p>
-                <p className="mt-0.5 text-[8.5px] font-medium text-slate-500">
+                <p className="mt-0.5 text-[10.5px] font-medium text-slate-400">
                   Simpan salinan sebelum membersihkan browser.
                 </p>
               </div>
             </div>
 
             <div className="mt-3 flex items-center justify-between gap-3 rounded-[14px] border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
-              <span className="flex items-center gap-1.5 text-[9px] font-medium text-slate-400">
-                <Lock size={12} strokeWidth={1.9} className="text-slate-500" />
+              <span className="flex items-center gap-1.5 text-[11px] font-medium text-slate-300">
+                <Lock size={13} strokeWidth={1.9} className="text-slate-400" />
                 Enkripsi dengan passphrase
               </span>
               <button
@@ -475,7 +475,7 @@ export default function DataSheet({ open, onClose }) {
             {encryptExport && (
               <div className="mt-2">
                 <div className="flex items-center gap-2 rounded-[14px] border border-white/[0.075] bg-white/[0.025] px-3 py-2.5 focus-within:border-sky-200/25">
-                  <KeyRound size={13} strokeWidth={1.9} className="shrink-0 text-slate-500" />
+                  <KeyRound size={13} strokeWidth={1.9} className="shrink-0 text-slate-400" />
                   <input
                     type={showExportPass ? "text" : "password"}
                     value={exportPass}
@@ -486,7 +486,7 @@ export default function DataSheet({ open, onClose }) {
                     autoComplete="new-password"
                     placeholder="Passphrase baru (min. 8 karakter)"
                     aria-label="Passphrase untuk backup terenkripsi"
-                    className="w-full bg-transparent text-[10px] font-medium text-white outline-none placeholder:text-slate-600"
+                    className="w-full bg-transparent text-[11.5px] font-medium text-white outline-none placeholder:text-slate-500"
                   />
                   <button
                     type="button"
@@ -494,16 +494,16 @@ export default function DataSheet({ open, onClose }) {
                     aria-label={
                       showExportPass ? "Sembunyikan passphrase" : "Tampilkan passphrase"
                     }
-                    className="shrink-0 text-slate-500 transition hover:text-slate-300"
+                    className="shrink-0 text-slate-400 transition hover:text-slate-200"
                   >
                     {showExportPass ? (
-                      <EyeOff size={13} strokeWidth={1.9} />
+                      <EyeOff size={14} strokeWidth={1.9} />
                     ) : (
-                      <Eye size={13} strokeWidth={1.9} />
+                      <Eye size={14} strokeWidth={1.9} />
                     )}
                   </button>
                 </div>
-                <p className="mt-1.5 text-[8px] leading-relaxed text-slate-600">
+                <p className="mt-1.5 text-[10px] leading-relaxed text-slate-400">
                   Passphrase tidak disimpan di mana pun. Jika lupa, backup tidak
                   bisa dibuka.
                 </p>
@@ -515,9 +515,9 @@ export default function DataSheet({ open, onClose }) {
                 type="button"
                 onClick={handleExport}
                 disabled={busy}
-                className="flex items-center justify-center gap-1.5 rounded-[14px] bg-[#CFEDFF] py-2.5 text-[9px] font-bold text-[#07131F] transition hover:bg-[#E2F6FF] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+                className="flex items-center justify-center gap-1.5 rounded-[14px] bg-[#CFEDFF] py-2.5 text-[11px] font-bold text-[#07131F] transition hover:bg-[#E2F6FF] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
               >
-                <FileJson size={13} strokeWidth={2.1} />
+                <FileJson size={14} strokeWidth={2.1} />
                 {busy
                   ? "Menyiapkan…"
                   : encryptExport
@@ -527,9 +527,9 @@ export default function DataSheet({ open, onClose }) {
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="flex items-center justify-center gap-1.5 rounded-[14px] border border-white/[0.08] bg-white/[0.035] py-2.5 text-[9px] font-semibold text-slate-300 transition hover:bg-white/[0.06] active:scale-[0.98]"
+                className="flex items-center justify-center gap-1.5 rounded-[14px] border border-white/[0.08] bg-white/[0.035] py-2.5 text-[11px] font-semibold text-slate-300 transition hover:bg-white/[0.06] active:scale-[0.98]"
               >
-                <FileSpreadsheet size={13} strokeWidth={1.9} />
+                <FileSpreadsheet size={14} strokeWidth={1.9} />
                 Unduh CSV
               </button>
             </div>
@@ -537,12 +537,12 @@ export default function DataSheet({ open, onClose }) {
               type="button"
               onClick={handleShareBackup}
               disabled={busy}
-              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-[14px] border border-sky-200/20 bg-sky-300/[0.09] py-2.5 text-[9px] font-semibold text-slate-200 transition hover:bg-sky-300/[0.14] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-[14px] border border-sky-200/20 bg-sky-300/[0.09] py-2.5 text-[11px] font-semibold text-slate-200 transition hover:bg-sky-300/[0.14] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
             >
-              <Share2 size={13} strokeWidth={2} />
+              <Share2 size={14} strokeWidth={2} />
               Bagikan backup
             </button>
-            <p className="mt-2 text-[8px] leading-relaxed text-slate-600">
+            <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
               ZhKas tidak membaca inbox Gmail. File backup dikirim lewat share
               sheet perangkat — pilih Gmail lalu kirim ke alamat sendiri.
             </p>
@@ -554,10 +554,10 @@ export default function DataSheet({ open, onClose }) {
                 <Upload size={15} strokeWidth={1.9} />
               </span>
               <div>
-                <p className="text-[11px] font-semibold text-slate-200">
+                <p className="text-[12px] font-semibold text-slate-200">
                   Pulihkan
                 </p>
-                <p className="mt-0.5 text-[8.5px] font-medium text-slate-500">
+                <p className="mt-0.5 text-[10.5px] font-medium text-slate-400">
                   Mengganti seluruh data saat ini dengan isi backup.
                 </p>
               </div>
@@ -576,11 +576,11 @@ export default function DataSheet({ open, onClose }) {
 
             {envelope ? (
               <div className="mt-3">
-                <p className="text-[8.5px] font-medium text-slate-400">
+                <p className="text-[10.5px] font-medium text-slate-400">
                   {pending?.fileName} · terenkripsi
                 </p>
                 <div className="mt-2 flex items-center gap-2 rounded-[14px] border border-white/[0.075] bg-white/[0.025] px-3 py-2.5 focus-within:border-sky-200/25">
-                  <KeyRound size={13} strokeWidth={1.9} className="shrink-0 text-slate-500" />
+                  <KeyRound size={13} strokeWidth={1.9} className="shrink-0 text-slate-400" />
                   <input
                     type={showRestorePass ? "text" : "password"}
                     value={restorePass}
@@ -591,7 +591,7 @@ export default function DataSheet({ open, onClose }) {
                     autoComplete="current-password"
                     placeholder="Passphrase backup"
                     aria-label="Passphrase backup"
-                    className="w-full bg-transparent text-[10px] font-medium text-white outline-none placeholder:text-slate-600"
+                    className="w-full bg-transparent text-[11.5px] font-medium text-white outline-none placeholder:text-slate-500"
                   />
                   <button
                     type="button"
@@ -599,12 +599,12 @@ export default function DataSheet({ open, onClose }) {
                     aria-label={
                       showRestorePass ? "Sembunyikan passphrase" : "Tampilkan passphrase"
                     }
-                    className="shrink-0 text-slate-500 transition hover:text-slate-300"
+                    className="shrink-0 text-slate-400 transition hover:text-slate-200"
                   >
                     {showRestorePass ? (
-                      <EyeOff size={13} strokeWidth={1.9} />
+                      <EyeOff size={14} strokeWidth={1.9} />
                     ) : (
-                      <Eye size={13} strokeWidth={1.9} />
+                      <Eye size={14} strokeWidth={1.9} />
                     )}
                   </button>
                 </div>
@@ -612,7 +612,7 @@ export default function DataSheet({ open, onClose }) {
                   <button
                     type="button"
                     onClick={cancelRestore}
-                    className="rounded-[13px] border border-white/[0.08] bg-white/[0.03] py-2.5 text-[9px] font-semibold text-slate-400 transition hover:text-white"
+                    className="rounded-[13px] border border-white/[0.08] bg-white/[0.03] py-2.5 text-[11px] font-semibold text-slate-300 transition hover:text-white"
                   >
                     Batal
                   </button>
@@ -620,7 +620,7 @@ export default function DataSheet({ open, onClose }) {
                     type="button"
                     onClick={handleUnlock}
                     disabled={busy}
-                    className="rounded-[13px] bg-[#CFEDFF] py-2.5 text-[9px] font-bold text-[#07131F] transition hover:bg-[#E2F6FF] disabled:cursor-wait disabled:opacity-70"
+                    className="rounded-[13px] bg-[#CFEDFF] py-2.5 text-[11px] font-bold text-[#07131F] transition hover:bg-[#E2F6FF] disabled:cursor-wait disabled:opacity-70"
                   >
                     {busy ? "Membuka…" : "Buka backup"}
                   </button>
@@ -628,10 +628,10 @@ export default function DataSheet({ open, onClose }) {
               </div>
             ) : pending?.payload ? (
               <div className="mt-3 rounded-[15px] border border-[#FFCE8F]/20 bg-[#FFCE8F]/[0.06] p-3">
-                <p className="truncate text-[9.5px] font-semibold text-slate-200">
+                <p className="truncate text-[11px] font-semibold text-slate-200">
                   {pending.fileName}
                 </p>
-                <p className="mt-1 text-[8.5px] font-medium text-slate-400">
+                <p className="mt-1 text-[10.5px] font-medium text-slate-400">
                   {pending.payload.transactions.length} transaksi ·{" "}
                   {pending.payload.accounts.length} rekening ·{" "}
                   {pending.encrypted ? "terenkripsi" : "JSON biasa"}
@@ -640,14 +640,14 @@ export default function DataSheet({ open, onClose }) {
                   <button
                     type="button"
                     onClick={cancelRestore}
-                    className="rounded-[13px] border border-white/[0.08] bg-white/[0.03] py-2.5 text-[9px] font-semibold text-slate-400 transition hover:text-white"
+                    className="rounded-[13px] border border-white/[0.08] bg-white/[0.03] py-2.5 text-[11px] font-semibold text-slate-300 transition hover:text-white"
                   >
                     Batal
                   </button>
                   <button
                     type="button"
                     onClick={handleRestore}
-                    className="rounded-[13px] bg-[#FFCE8F] py-2.5 text-[9px] font-bold text-[#2A1A05] transition hover:bg-[#FFDCA8] active:scale-[0.98]"
+                    className="rounded-[13px] bg-[#FFCE8F] py-2.5 text-[11px] font-bold text-[#2A1A05] transition hover:bg-[#FFDCA8] active:scale-[0.98]"
                   >
                     Pulihkan data
                   </button>
@@ -658,9 +658,9 @@ export default function DataSheet({ open, onClose }) {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={busy}
-                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[14px] border border-dashed border-white/[0.12] bg-white/[0.018] py-3 text-[9px] font-semibold text-slate-300 transition hover:border-sky-200/25 hover:bg-white/[0.04] disabled:cursor-wait disabled:opacity-70"
+                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[14px] border border-dashed border-white/[0.12] bg-white/[0.018] py-3 text-[11px] font-semibold text-slate-300 transition hover:border-sky-200/25 hover:bg-white/[0.04] disabled:cursor-wait disabled:opacity-70"
               >
-                <Upload size={13} strokeWidth={1.9} />
+                <Upload size={14} strokeWidth={1.9} />
                 {busy ? "Membaca file…" : "Pilih file backup"}
               </button>
             )}
@@ -669,19 +669,19 @@ export default function DataSheet({ open, onClose }) {
           <section className="mt-3 rounded-[22px] border border-white/[0.05] bg-white/[0.014] p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[10px] font-semibold text-slate-300">
+                <p className="text-[11.5px] font-semibold text-slate-300">
                   Hapus semua data
                 </p>
-                <p className="mt-0.5 text-[8.5px] font-medium text-slate-600">
+                <p className="mt-0.5 text-[10.5px] font-medium text-slate-400">
                   Menghapus seluruh catatan, kartu, dan pengaturan di perangkat ini.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleReset}
-                className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[8.5px] font-semibold text-slate-400 transition hover:border-[#FF9C9C]/25 hover:text-[#FFC2C2]"
+                className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-2 text-[10.5px] font-semibold text-slate-300 transition hover:border-[#FF9C9C]/25 hover:text-[#FFC2C2]"
               >
-                <RotateCcw size={11} strokeWidth={2} />
+                <RotateCcw size={12} strokeWidth={2} />
                 Reset
               </button>
             </div>
@@ -690,9 +690,9 @@ export default function DataSheet({ open, onClose }) {
           {message && (
             <p
               role="status"
-              className="mt-3 flex items-start gap-1.5 rounded-[14px] border border-mint/[0.15] bg-mint/[0.06] px-3 py-2 text-[8.5px] font-medium leading-relaxed text-mint"
+              className="mt-3 flex items-start gap-1.5 rounded-[14px] border border-mint/[0.15] bg-mint/[0.06] px-3 py-2 text-[10.5px] font-medium leading-relaxed text-mint"
             >
-              <CheckCircle2 size={12} strokeWidth={2.1} className="mt-0.5 shrink-0" />
+              <CheckCircle2 size={13} strokeWidth={2.1} className="mt-0.5 shrink-0" />
               {message}
             </p>
           )}
@@ -700,15 +700,15 @@ export default function DataSheet({ open, onClose }) {
           {error && (
             <p
               role="alert"
-              className="mt-3 flex items-start gap-1.5 rounded-[14px] border border-[#FFCE8F]/20 bg-[#FFCE8F]/[0.07] px-3 py-2 text-[8.5px] font-medium leading-relaxed text-[#FFD9A8]"
+              className="mt-3 flex items-start gap-1.5 rounded-[14px] border border-[#FFCE8F]/20 bg-[#FFCE8F]/[0.07] px-3 py-2 text-[10.5px] font-medium leading-relaxed text-[#FFD9A8]"
             >
-              <AlertTriangle size={12} strokeWidth={2} className="mt-0.5 shrink-0" />
+              <AlertTriangle size={13} strokeWidth={2} className="mt-0.5 shrink-0" />
               {error}
             </p>
           )}
 
-          <p className="mt-4 flex items-start gap-1.5 text-[8px] leading-relaxed text-slate-600">
-            <Database size={11} strokeWidth={1.8} className="mt-0.5 shrink-0" />
+          <p className="mt-4 flex items-start gap-1.5 text-[10px] leading-relaxed text-slate-400">
+            <Database size={12} strokeWidth={1.8} className="mt-0.5 shrink-0" />
             File backup dan CSV dibuat di browser. Tidak ada unggahan, akun,
             kredensial bank, atau langganan berbayar.
           </p>
@@ -721,10 +721,10 @@ export default function DataSheet({ open, onClose }) {
 function SummaryStat({ label, value }) {
   return (
     <div className="rounded-[14px] border border-white/[0.06] bg-white/[0.022] px-2.5 py-2">
-      <p className="text-[7px] font-semibold uppercase tracking-[0.13em] text-slate-600">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
         {label}
       </p>
-      <p className="mt-1 truncate text-[10px] font-semibold text-slate-200 tabular-nums">
+      <p className="mt-1 truncate text-[11px] font-semibold text-slate-200 tabular-nums">
         {value}
       </p>
     </div>

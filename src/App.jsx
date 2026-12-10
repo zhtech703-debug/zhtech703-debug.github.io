@@ -265,7 +265,7 @@ export default function App() {
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_70%_45%_at_50%_-8%,rgba(120,190,255,0.28),rgba(70,140,255,0.08)_42%,transparent_72%),radial-gradient(circle_at_18%_28%,rgba(103,228,184,0.10),transparent_28%),radial-gradient(circle_at_82%_72%,rgba(255,190,120,0.08),transparent_26%),linear-gradient(180deg,#07111d_0%,#050a14_45%,#04070d_100%)]"
+            className="app-ambient-bg pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_70%_45%_at_50%_-8%,rgba(120,190,255,0.28),rgba(70,140,255,0.08)_42%,transparent_72%),radial-gradient(circle_at_18%_28%,rgba(103,228,184,0.10),transparent_28%),radial-gradient(circle_at_82%_72%,rgba(255,190,120,0.08),transparent_26%),linear-gradient(180deg,#07111d_0%,#050a14_45%,#04070d_100%)]"
           />
           <div
             aria-hidden="true"
@@ -277,7 +277,7 @@ export default function App() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 opacity-[0.10] [background-image:linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] [background-size:52px_52px] [mask-image:linear-gradient(to_bottom,black,transparent_68%)]"
+            className="app-ambient-grid pointer-events-none absolute inset-0 z-0 opacity-[0.10] [background-image:linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] [background-size:52px_52px] [mask-image:linear-gradient(to_bottom,black,transparent_68%)]"
           />
 
           {isNative && (
@@ -426,18 +426,18 @@ export default function App() {
       </div>
 
       <div className="pointer-events-none absolute bottom-10 left-12 hidden 2xl:block">
-        <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-white/25">
+        <p className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-white/30">
           ZhKas / Personal finance
         </p>
-        <p className="mt-2 text-[11px] font-light text-white/15">
+        <p className="mt-2 text-[11px] font-light text-white/20">
           Uang rapi. Pikiran tenang.
         </p>
       </div>
       <div className="pointer-events-none absolute right-12 top-12 hidden text-right 2xl:block">
-        <p className="text-[9px] font-semibold uppercase tracking-[0.28em] text-white/20">
+        <p className="text-[10.5px] font-semibold uppercase tracking-[0.26em] text-white/25">
           Rp · 33 days · Glacier
         </p>
-        <p className="mt-2 text-[11px] font-light text-white/15">
+        <p className="mt-2 text-[11px] font-light text-white/20">
           Concept prototype · 2026
         </p>
       </div>
@@ -448,7 +448,7 @@ export default function App() {
 function DesktopBackdrop() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(47,118,184,0.12),transparent_38%),radial-gradient(circle_at_78%_84%,rgba(89,199,244,0.055),transparent_28%),radial-gradient(circle_at_18%_18%,rgba(76,132,226,0.055),transparent_30%)]" />
+      <div className="app-ambient-bg absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(47,118,184,0.12),transparent_38%),radial-gradient(circle_at_78%_84%,rgba(89,199,244,0.055),transparent_28%),radial-gradient(circle_at_18%_18%,rgba(76,132,226,0.055),transparent_30%)]" />
       <div className="desktop-grid absolute inset-0" />
       <div className="orb-float absolute left-[calc(50%-410px)] top-[14%] h-64 w-64 rounded-full bg-sky-400/[0.07] blur-[100px]" />
       <div

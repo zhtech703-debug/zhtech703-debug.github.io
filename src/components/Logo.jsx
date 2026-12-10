@@ -11,7 +11,7 @@ export default function Logo({ className = "" }) {
         <p className="text-[15px] font-semibold leading-none tracking-[-0.035em] text-white">
           ZhKas<span className="text-glacier">.</span>
         </p>
-        <p className="mt-1 text-[8px] font-semibold uppercase tracking-[0.23em] text-slate-500">
+        <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
           Personal finance
         </p>
       </div>

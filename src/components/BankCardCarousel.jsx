@@ -80,12 +80,12 @@ function BankCard({ account, showBalance, active = false, tilt = { gx: 50, gy: 3
                   boxShadow: `0 0 12px ${account.accent}`,
                 }}
               />
-              <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-white/50">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/60">
                 Saldo tersedia
               </p>
             </div>
             <p className="mt-2 flex items-baseline gap-1.5 text-[30px] font-semibold leading-none tracking-[-0.055em] text-white tabular-nums">
-              <span className="text-[15px] font-medium tracking-[-0.02em] text-white/60">
+              <span className="text-[15px] font-medium tracking-[-0.02em] text-white/65">
                 Rp
               </span>
               <span>
@@ -97,10 +97,10 @@ function BankCard({ account, showBalance, active = false, tilt = { gx: 50, gy: 3
           </div>
 
           <div className="text-right">
-            <p className="text-[17px] font-bold leading-none tracking-[-0.04em] text-white/90">
+            <p className="text-[17px] font-bold leading-none tracking-[-0.04em] text-white/95">
               {account.bank}
             </p>
-            <p className="mt-1.5 text-[8px] font-medium uppercase tracking-[0.16em] text-white/40">
+            <p className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white/55">
               {account.kind}
             </p>
           </div>
@@ -109,7 +109,7 @@ function BankCard({ account, showBalance, active = false, tilt = { gx: 50, gy: 3
         <div className="mt-auto">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="relative h-[25px] w-[34px] overflow-hidden rounded-[7px] border border-white/25 bg-[linear-gradient(135deg,#ecf5fc_0%,#9db4c8_45%,#d8e7f1_100%)] shadow-[inset_0_1px_1px_rgba(255,255,255,.7)]">
+              <div className="bank-chip relative h-[25px] w-[34px] overflow-hidden rounded-[7px] border border-white/25 bg-[linear-gradient(135deg,#ecf5fc_0%,#9db4c8_45%,#d8e7f1_100%)] shadow-[inset_0_1px_1px_rgba(255,255,255,.7)]">
                 <span className="absolute left-1/2 top-0 h-full w-px bg-[#60768c]/35" />
                 <span className="absolute left-0 top-1/2 h-px w-full bg-[#60768c]/35" />
                 <span className="absolute left-[31%] top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border border-[#60768c]/30" />
@@ -124,31 +124,31 @@ function BankCard({ account, showBalance, active = false, tilt = { gx: 50, gy: 3
             <div className="flex items-center gap-1">
               <span className="h-3.5 w-3.5 rounded-full border border-white/20 bg-white/10" />
               <span className="h-1 w-1 rounded-full bg-white/25" />
-              <span className="max-w-[64px] truncate text-[8px] uppercase tracking-[0.14em] text-white/45">
+              <span className="max-w-[72px] truncate text-[10px] uppercase tracking-[0.12em] text-white/55">
                 {account.cardType || "debit"}
               </span>
             </div>
           </div>
 
-          <p className="mt-3 text-[10px] font-medium tracking-[0.19em] text-white/70 tabular-nums">
+          <p className="mt-2.5 text-[11px] font-medium tracking-[0.17em] text-white/75 tabular-nums">
             {account.cardNumber}
           </p>
 
-          <div className="mt-3 flex items-end justify-between gap-4 border-t border-white/[0.08] pt-3">
+          <div className="mt-2.5 flex items-end justify-between gap-4 border-t border-white/[0.08] pt-2.5">
             <div className="flex items-center gap-6">
               <div>
-                <p className="text-[7px] font-semibold uppercase tracking-[0.2em] text-white/35">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/55">
                   Pemilik
                 </p>
-                <p className="mt-1 text-[9px] font-semibold tracking-[0.11em] text-white/75">
+                <p className="mt-0.5 text-[10.5px] font-semibold tracking-[0.09em] text-white/85">
                   {account.holder}
                 </p>
               </div>
               <div>
-                <p className="text-[7px] font-semibold uppercase tracking-[0.2em] text-white/35">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/55">
                   Berlaku
                 </p>
-                <p className="mt-1 text-[9px] font-semibold tracking-[0.12em] text-white/75 tabular-nums">
+                <p className="mt-0.5 text-[10.5px] font-semibold tracking-[0.1em] text-white/85 tabular-nums">
                   {account.expiry}
                 </p>
               </div>
@@ -309,19 +309,19 @@ export default function BankCardCarousel({ showBalance }) {
           <CreditCard
             size={18}
             strokeWidth={1.6}
-            className="mx-auto text-slate-600"
+            className="mx-auto text-slate-400"
           />
-          <p className="mt-2 text-[10px] font-semibold text-slate-300">
+          <p className="mt-2 text-[12px] font-semibold text-slate-200">
             Belum ada kartu
           </p>
-          <p className="mt-1 text-[8.5px] leading-relaxed text-slate-600">
-            Buka tab Kartu untuk menambah rekening atau dompet pertama Anda.
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+            Buka tab Atur untuk menambah rekening atau dompet pertama Anda.
           </p>
         </div>
       )}
 
       <div className="mt-4 flex items-center justify-center gap-3">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           {accounts.map((account, index) => (
             <button
               key={account.id}
@@ -329,18 +329,22 @@ export default function BankCardCarousel({ showBalance }) {
               aria-label={`Tampilkan kartu ${account.bank}`}
               aria-pressed={index === safeIndex}
               onClick={() => setActiveIndex(index)}
-              className={`h-1.5 rounded-full transition-all duration-500 ${
-                index === safeIndex
-                  ? "w-5 bg-glacier shadow-[0_0_12px_rgba(155,217,255,.55)]"
-                  : "w-1.5 bg-white/20 hover:bg-white/35"
-              }`}
-            />
+              className="grid place-items-center px-1 py-2"
+            >
+              <span
+                className={`block h-1.5 rounded-full transition-all duration-500 ${
+                  index === safeIndex
+                    ? "w-5 bg-glacier shadow-[0_0_12px_rgba(155,217,255,.55)]"
+                    : "w-1.5 bg-white/25 hover:bg-white/40"
+                }`}
+              />
+            </button>
           ))}
         </div>
         <span className="h-2.5 w-px bg-white/10" />
-        <p className="text-[10px] font-medium tabular-nums tracking-[0.08em] text-slate-500">
+        <p className="text-[11px] font-medium tabular-nums tracking-[0.08em] text-slate-400">
           {String(safeIndex + 1).padStart(2, "0")}
-          <span className="text-slate-700"> / </span>
+          <span className="text-slate-600"> / </span>
           {String(accounts.length).padStart(2, "0")}
         </p>
       </div>

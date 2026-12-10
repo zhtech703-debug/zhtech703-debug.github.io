@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
   BookOpen,
@@ -7,7 +7,7 @@ import {
   Settings as SettingsIcon,
 } from "lucide-react";
 import { LiquidGlassSurface } from "./liquid-glass/LiquidGlass";
-import { createMeniscusDisplacementDataUrl } from "./liquid-glass/displacement-map";
+import { createConvexLoupeDisplacementDataUrl } from "./liquid-glass/displacement-map";
 
 const tabs = [
   { id: "overview", label: "Beranda", icon: LayoutDashboard },
@@ -22,9 +22,52 @@ function clamp(n, min, max) {
 }
 
 export default function BottomNav({ activeTab, onChange, wide = false }) {
-  const index = Math.max(tabs.findIndex((tab) => tab.id === activeTab), 0);
+  const index = Math.max(
+    tabs.findIndex((tab) => tab.id === activeTab),
+    0,
+  );
+  const uid = useId().replace(/:/g, "");
+  const loupeFilterId = `zhkas-loupe-${uid}`;
   const barRef = useRef(null);
-  const [lens, setLens] = useState({ active: false, x: 0, y: 0, px: 0.5 });
+
+  const [trackWidth, setTrackWidth] = useState(372);
+  const trackHeight = 62;
+  const tabCount = tabs.length;
+  const tabWidth = trackWidth / tabCount;
+  const loupeWidth = Math.max(76, tabWidth + 16);
+  const loupeHeight = trackHeight + 8;
+
+  const [isScrubbing, setIsScrubbing] = useState(false);
+  const [scrubCenterX, setScrubCenterX] = useState(null);
+  const [velocityStretch, setVelocityStretch] = useState(0);
+
+  const dragMeta = useRef({
+    active: false,
+    startX: 0,
+    lastX: 0,
+    lastTime: 0,
+    moved: false,
+  });
+
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver((entries) => {
+      const w = entries[0]?.contentRect?.width;
+      if (w && w > 0) setTrackWidth(w);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const loupeMap = useMemo(() => {
+    if (wide) return "";
+    return createConvexLoupeDisplacementDataUrl({
+      width: Math.round(loupeWidth),
+      height: Math.round(loupeHeight),
+      bezelWidth: 16,
+    });
+  }, [wide, loupeWidth, loupeHeight]);
 
   const indicatorStyle = wide
     ? {
@@ -36,226 +79,319 @@ export default function BottomNav({ activeTab, onChange, wide = false }) {
         height: "calc((100% - 12px) / 5)",
         transform: `translate3d(0, ${index * 100}%, 0)`,
       }
-    : {
-        transform: `translate3d(${index * 100}%, 0, 0)`,
-      };
+    : {};
 
-  function updateLens(clientX, clientY) {
+  const minCenterX = tabWidth * 0.5;
+  const maxCenterX = trackWidth - tabWidth * 0.5;
+  const restCenterX = (index + 0.5) * tabWidth;
+  const currentCenterX =
+    scrubCenterX !== null
+      ? clamp(scrubCenterX, minCenterX - 4, maxCenterX + 4)
+      : restCenterX;
+
+  function xFromClient(clientX) {
     const el = barRef.current;
-    if (!el) return;
+    if (!el) return restCenterX;
     const r = el.getBoundingClientRect();
-    const x = clamp(clientX - r.left, 0, r.width);
-    const y = clamp(clientY - r.top, 0, r.height);
-    setLens({ active: true, x, y, px: x / r.width });
+    return clamp(clientX - r.left, 0, r.width);
   }
 
-  function onPointerDown(e) {
-    updateLens(e.clientX, e.clientY);
-    try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch {}
-  }
-  function onPointerMove(e) {
-    if (!lens.active && e.buttons === 0) return;
-    if (e.buttons === 0 && !lens.active) return;
-    if (e.pressure === 0 && e.pointerType === "mouse" && e.buttons !== 1) {
-      // hover on desktop: still show lens
+  function handlePointerDown(e) {
+    if (wide) return;
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch {
+      // ignore if capture unsupported
     }
-    updateLens(e.clientX, e.clientY);
+    const localX = xFromClient(e.clientX);
+    dragMeta.current = {
+      active: true,
+      startX: localX,
+      lastX: localX,
+      lastTime: performance.now(),
+      moved: false,
+    };
+    setIsScrubbing(true);
+    setScrubCenterX(localX);
+    setVelocityStretch(0);
   }
-  function onPointerLeave() {
-    setLens((s) => ({ ...s, active: false }));
-  }
-  function onPointerUp(e) {
-    // select nearest tab on tap/release
-    const el = barRef.current;
-    if (el) {
-      const r = el.getBoundingClientRect();
-      const relX = clamp(e.clientX - r.left, 0, r.width);
-      const relY = clamp(e.clientY - r.top, 0, r.height);
-      let idx;
-      if (wide) {
-        idx = Math.floor((relY / r.height) * tabs.length);
-      } else {
-        idx = Math.floor((relX / r.width) * tabs.length);
-      }
-      idx = clamp(idx, 0, tabs.length - 1);
-      onChange(tabs[idx].id);
+
+  function handlePointerMove(e) {
+    if (wide || !dragMeta.current.active) return;
+    const localX = xFromClient(e.clientX);
+    const now = performance.now();
+    const dt = Math.max(8, now - dragMeta.current.lastTime);
+    const vx = (localX - dragMeta.current.lastX) / dt;
+
+    if (Math.abs(localX - dragMeta.current.startX) > 4) {
+      dragMeta.current.moved = true;
     }
-    setLens((s) => ({ ...s, active: false }));
+
+    dragMeta.current.lastX = localX;
+    dragMeta.current.lastTime = now;
+    setScrubCenterX(localX);
+    setVelocityStretch(Math.min(0.14, Math.abs(vx) * 0.08));
   }
 
-  // proximity-based magnification (dock-like) when lens active
-  function magFor(i) {
-    if (!lens.active || wide) return { scale: 1, lift: 0, glow: 0 };
-    const center = (i + 0.5) / tabs.length;
-    const d = Math.abs(lens.px - center);
-    const influence = Math.max(0, 1 - d / 0.34);
-    const eased = influence * influence;
-    return { scale: 1 + eased * 0.58, lift: eased * -14, glow: eased };
+  function finishScrub(e) {
+    if (wide || !dragMeta.current.active) return;
+    dragMeta.current.active = false;
+    try {
+      e.currentTarget.releasePointerCapture?.(e.pointerId);
+    } catch {
+      // ignore
+    }
+
+    const finalX = xFromClient(e.clientX);
+    const targetIdx = clamp(Math.floor((finalX / trackWidth) * tabCount), 0, tabCount - 1);
+    onChange(tabs[targetIdx].id);
+
+    setIsScrubbing(false);
+    setScrubCenterX(null);
+    setVelocityStretch(0);
   }
 
-  const lensW = wide ? 76 : 96;
-  const lensH = wide ? 76 : 72;
-  const lensMap = useMemo(() => {
-    if (!lens.active || wide) return "";
-    return createMeniscusDisplacementDataUrl({ width: lensW, height: lensH, radius: lensH / 2, bezelWidth: 14 });
-  }, [lens.active, wide, lensW, lensH]);
+  const magnification = isScrubbing ? 1.24 : 1.06;
+  const loupeLeft = currentCenterX - loupeWidth / 2;
+  const loupeTop = (trackHeight - loupeHeight) / 2;
+  const mirrorTranslateX = loupeWidth / 2 - currentCenterX * magnification;
+  const mirrorTranslateY = loupeHeight / 2 - (trackHeight / 2) * magnification;
+  const loupeScaleX = isScrubbing ? 1.1 + velocityStretch : 1;
+  const loupeScaleY = isScrubbing ? 1.16 - velocityStretch * 0.35 : 1;
+
+  const nearestIdx = clamp(Math.round(currentCenterX / tabWidth - 0.5), 0, tabCount - 1);
 
   return (
     <LiquidGlassSurface
       as="nav"
       aria-label="Navigasi utama"
       variant="clear"
-      radius={25}
-      blur={7}
-      saturation={195}
-      refractionScale={18}
-      bezelWidth={18}
+      radius={wide ? 26 : 999}
+      blur={14}
+      saturation={190}
+      refractionScale={16}
+      bezelWidth={16}
       interactive={false}
-      className={`main-nav glass-dock relative p-1.5 ${wide ? "h-[330px] w-full" : ""}`}
+      className={`main-nav relative ${wide ? "h-[330px] w-full p-1.5" : "mx-auto max-w-[412px] p-1"}`}
     >
+      {loupeMap && !wide && (
+        <svg aria-hidden="true" width="0" height="0" className="pointer-events-none absolute h-0 w-0">
+          <defs>
+            <filter
+              id={loupeFilterId}
+              x="-8%"
+              y="-8%"
+              width="116%"
+              height="116%"
+              colorInterpolationFilters="sRGB"
+            >
+              <feImage
+                href={loupeMap}
+                x="0"
+                y="0"
+                width={Math.round(loupeWidth)}
+                height={Math.round(loupeHeight)}
+                result="loupeMap"
+                preserveAspectRatio="none"
+              />
+              <feColorMatrix
+                in="SourceGraphic"
+                type="matrix"
+                values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                result="rSrc"
+              />
+              <feDisplacementMap
+                in="rSrc"
+                in2="loupeMap"
+                scale={isScrubbing ? 24 : 10}
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="rOut"
+              />
+              <feColorMatrix
+                in="SourceGraphic"
+                type="matrix"
+                values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                result="gSrc"
+              />
+              <feDisplacementMap
+                in="gSrc"
+                in2="loupeMap"
+                scale={isScrubbing ? 19 : 8}
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="gOut"
+              />
+              <feColorMatrix
+                in="SourceGraphic"
+                type="matrix"
+                values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
+                result="bSrc"
+              />
+              <feDisplacementMap
+                in="bSrc"
+                in2="loupeMap"
+                scale={isScrubbing ? 14 : 6}
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="bOut"
+              />
+              <feBlend in="rOut" in2="gOut" mode="screen" result="rgOut" />
+              <feBlend in="rgOut" in2="bOut" mode="screen" />
+            </filter>
+          </defs>
+        </svg>
+      )}
+
       <div
         ref={barRef}
-        className="relative"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerLeave={onPointerLeave}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerLeave}
-        style={{ touchAction: "none" }}
+        className={`relative ${wide ? "h-full" : "cursor-grab active:cursor-grabbing select-none"}`}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={finishScrub}
+        onPointerCancel={finishScrub}
+        style={{
+          height: wide ? "100%" : `${trackHeight}px`,
+          touchAction: wide ? "auto" : "none",
+        }}
       >
-        <div
-          aria-hidden="true"
-          className={`nav-indicator absolute rounded-[19px] border ${wide ? "left-1.5 right-1.5" : "inset-y-1.5 left-1.5 w-[calc((100%-12px)/5)]"}`}
-          style={{
-            ...indicatorStyle,
-            transition: lens.active
-              ? "transform 260ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms ease, height 300ms ease"
-              : "transform 560ms cubic-bezier(0.34, 1.56, 0.64, 1), width 300ms ease, height 300ms ease",
-          }}
-        >
-          <span className="absolute inset-x-3 top-0 h-px bg-white/45" />
-          <span className="absolute left-1/2 top-1/2 h-5 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent)]/18 blur-md" />
-        </div>
-
-        {/* Magnifier lens (press & drag) */}
-        {lens.active && !wide && (
+        {/* Wide desktop vertical sliding pill */}
+        {wide && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute z-20"
+            className="nav-indicator absolute left-1.5 right-1.5 rounded-[19px] border"
             style={{
-              left: lens.x - lensW / 2,
-              top: lens.y - lensH / 2 - 4,
-              width: lensW,
-              height: lensH,
-              transition: "left 35ms linear, top 35ms linear",
+              ...indicatorStyle,
+              transition:
+                "transform 420ms cubic-bezier(0.32, 0.72, 0, 1), width 300ms ease, height 300ms ease",
             }}
           >
-            {lensMap && (
-              <svg aria-hidden="true" width="0" height="0" style={{ position: "absolute", width: 0, height: 0 }}>
-                <defs>
-                  <filter id="zhkas-lens-filter" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
-                    <feImage href={lensMap} x="0" y="0" width={lensW} height={lensH} result="map" preserveAspectRatio="none" />
-                    <feDisplacementMap in="SourceGraphic" in2="map" scale="18" xChannelSelector="R" yChannelSelector="G" />
-                  </filter>
-                </defs>
-              </svg>
-            )}
-            {/* lens body */}
-            <div
-              className="lens-pop absolute inset-0 rounded-[999px]"
-              style={{
-                background: "radial-gradient(ellipse 70% 55% at 35% 28%, rgba(255,255,255,0.48), rgba(255,255,255,0.10) 38%, rgba(140,210,255,0.08) 62%, rgba(255,255,255,0.18) 100%)",
-                boxShadow: "0 14px 34px rgba(0,0,0,0.34), 0 2px 6px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -8px 18px rgba(255,255,255,0.10)",
-                backdropFilter: (lensMap && typeof CSS !== 'undefined' && CSS.supports?.('backdrop-filter', 'url(#x) blur(1px)'))
-                  ? "url(#zhkas-lens-filter) blur(0.6px) saturate(190%) brightness(1.08)"
-                  : "blur(0.8px) saturate(190%) brightness(1.08)",
-                WebkitBackdropFilter: "blur(0.8px) saturate(190%) brightness(1.08)",
-                border: "1px solid rgba(255,255,255,0.32)",
-              }}
-            />
-            {/* prismatic RGB edge refraction */}
-            <div
-              className="absolute -inset-[2px] rounded-[999px]"
-              style={{
-                background: "conic-gradient(from 210deg, rgba(255,90,120,0.7), rgba(255,220,90,0.55), rgba(120,255,190,0.55), rgba(110,200,255,0.75), rgba(190,130,255,0.65), rgba(255,90,120,0.7))",
-                WebkitMask: "radial-gradient(ellipse 85% 80% at 50% 50%, transparent 58%, #000 64%, #000 74%, transparent 82%)",
-                mask: "radial-gradient(ellipse 85% 80% at 50% 50%, transparent 58%, #000 64%, #000 74%, transparent 82%)",
-                filter: "blur(1.4px) saturate(180%)",
-                opacity: 1,
-                mixBlendMode: "screen",
-              }}
-            />
-            {/* secondary RGB split for chromatic aberration feel */}
-            <div
-              className="absolute -inset-[1px] rounded-[999px]"
-              style={{
-                background: "conic-gradient(from 30deg, rgba(255,60,90,0.28), rgba(80,255,180,0.28), rgba(100,160,255,0.35), rgba(255,60,90,0.28))",
-                WebkitMask: "radial-gradient(ellipse 85% 80% at 50% 50%, transparent 66%, #000 72%, #000 76%, transparent 84%)",
-                mask: "radial-gradient(ellipse 85% 80% at 50% 50%, transparent 66%, #000 72%, #000 76%, transparent 84%)",
-                filter: "blur(0.8px)",
-                mixBlendMode: "screen",
-              }}
-            />
-            {/* top specular */}
-            <div
-              className="absolute inset-[10%] rounded-[999px]"
-              style={{
-                background: "radial-gradient(ellipse 65% 45% at 32% 26%, rgba(255,255,255,0.78), rgba(255,255,255,0.18) 40%, transparent 68%)",
-                mixBlendMode: "screen",
-              }}
-            />
+            <span className="absolute inset-x-3 top-0 h-px bg-white/45" />
+            <span className="absolute left-1/2 top-1/2 h-5 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent)]/18 blur-md" />
           </div>
         )}
 
-        <div className={`relative grid ${wide ? "h-full grid-cols-1 grid-rows-5" : "grid-cols-5"}`}>
-          {tabs.map((tab, i) => {
+        {/* Base Tab Buttons */}
+        <div
+          className={`relative z-10 grid ${
+            wide ? "h-full grid-cols-1 grid-rows-5" : "h-full grid-cols-5"
+          }`}
+          style={{ opacity: !wide && isScrubbing ? 0.72 : 1 }}
+        >
+          {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
-            const m = magFor(i);
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => { /* selection handled on pointerUp for drag; click works for keyboard */ if (!lens.active) onChange(tab.id); }}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onChange(tab.id); } }}
+                onClick={() => {
+                  if (wide) onChange(tab.id);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onChange(tab.id);
+                  }
+                }}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex min-w-0 items-center rounded-[19px] transition-colors duration-300 ${
+                className={`relative flex min-w-0 items-center rounded-[19px] transition-colors duration-200 ${
                   wide
-                    ? "min-h-[44px] justify-start gap-3 px-3.5 text-[11px]"
-                    : "flex-col justify-center gap-1 px-0.5 py-2.5 text-[9px] leading-none"
-                } ${active ? "text-white" : "text-slate-500 hover:text-slate-300"}`}
+                    ? "min-h-[44px] justify-start gap-3 px-3.5 text-[12.5px]"
+                    : "flex-col justify-center gap-1 px-0.5 py-2 text-[10.5px] leading-none"
+                } ${active ? "nav-tab-active font-semibold text-white" : "font-medium text-slate-400 hover:text-slate-200"}`}
               >
-                <span
-                  className="relative grid place-items-center transition-transform duration-150"
-                  style={{
-                    transform: `translateY(${active && !lens.active ? -2 : m.lift}px) scale(${active && !lens.active ? 1.1 : m.scale})`,
-                    transitionTimingFunction: lens.active ? "cubic-bezier(0.22,1,0.36,1)" : "cubic-bezier(0.34,1.56,0.64,1)",
-                    transitionDuration: lens.active ? "90ms" : "420ms",
-                    filter: m.glow > 0.2 ? `drop-shadow(0 0 ${10 * m.glow}px color-mix(in srgb, var(--accent) 70%, white))` : "none",
-                    zIndex: m.glow > 0.1 ? 30 : 1,
-                  }}
-                >
-                  <Icon
-                    size={wide ? 17 : 16}
-                    strokeWidth={active ? 2.2 : 1.8}
-                    className={active ? "nav-icon-active" : ""}
-                  />
-                </span>
-                <span
-                  className={`block max-w-full truncate tracking-[0.015em] transition-all duration-150 ${active ? "font-semibold text-slate-100" : "font-medium"}`}
-                  style={{
-                    transform: `translateY(${m.lift * 0.35}px) scale(${1 + (m.scale - 1) * 0.55})`,
-                    transitionTimingFunction: lens.active ? "cubic-bezier(0.22,1,0.36,1)" : "cubic-bezier(0.34,1.56,0.64,1)",
-                    transitionDuration: lens.active ? "90ms" : "420ms",
-                    zIndex: m.glow > 0.1 ? 30 : 1,
-                  }}
-                >
-                  {tab.label}
-                </span>
+                <Icon
+                  size={wide ? 18 : 18}
+                  strokeWidth={active ? 2.2 : 1.8}
+                  className={active ? "nav-icon-active" : ""}
+                />
+                <span className="block max-w-full truncate tracking-[0.01em]">{tab.label}</span>
               </button>
             );
           })}
         </div>
+
+        {/* Mobile iOS 27 Sliding Magnifying Loupe Capsule */}
+        {!wide && (
+          <div
+            aria-hidden="true"
+            className="nav-loupe pointer-events-none absolute z-20 overflow-hidden rounded-full"
+            style={{
+              width: `${loupeWidth}px`,
+              height: `${loupeHeight}px`,
+              left: 0,
+              top: `${loupeTop}px`,
+              transform: `translate3d(${loupeLeft}px, 0, 0) scale(${loupeScaleX}, ${loupeScaleY})`,
+              transition: isScrubbing
+                ? "transform 85ms cubic-bezier(0.2, 0.8, 0.2, 1)"
+                : "transform 360ms cubic-bezier(0.32, 0.72, 0, 1)",
+              background: isScrubbing
+                ? "radial-gradient(120% 100% at 50% 18%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 58%, rgba(255,255,255,0.14) 100%)"
+                : "var(--lg-loupe-rest-bg, rgba(255, 255, 255, 0.12))",
+              WebkitBackdropFilter: isScrubbing ? "blur(2px) saturate(210%)" : "blur(8px) saturate(185%)",
+              backdropFilter: isScrubbing ? "blur(2px) saturate(210%)" : "blur(8px) saturate(185%)",
+              boxShadow: isScrubbing
+                ? "0 14px 30px -6px rgba(0,0,0,0.55), inset 0 1.5px 1px rgba(255,255,255,0.88), inset 0 -1.5px 1px rgba(255,255,255,0.34)"
+                : "0 6px 18px -6px rgba(0,0,0,0.38), inset 0 1px 0.5px rgba(255,255,255,0.58), inset 0 -1px 0.5px rgba(255,255,255,0.16)",
+            }}
+          >
+            {/* Synchronized Magnified + Chromatic Prism Inner Tab Row */}
+            <div
+              className="absolute inset-0"
+              style={{
+                filter: loupeMap ? `url(#${loupeFilterId}) brightness(1.1)` : "brightness(1.08)",
+              }}
+            >
+              <div
+                className="absolute left-0 top-0"
+                style={{
+                  width: `${trackWidth}px`,
+                  height: `${trackHeight}px`,
+                  transformOrigin: "0 0",
+                  transform: `translate3d(${mirrorTranslateX}px, ${mirrorTranslateY}px, 0) scale(${magnification})`,
+                }}
+              >
+                <div className="grid h-full w-full grid-cols-5">
+                  {tabs.map((tab, i) => {
+                    const Icon = tab.icon;
+                    const focused = i === nearestIdx;
+                    return (
+                      <div
+                        key={`loupe-${tab.id}`}
+                        className="nav-loupe-item flex flex-col items-center justify-center gap-1 px-0.5 py-2 text-[10.5px] font-semibold leading-none text-white"
+                      >
+                        <Icon
+                          size={18}
+                          strokeWidth={focused ? 2.25 : 1.9}
+                          className="nav-icon-active"
+                        />
+                        <span className="block max-w-full truncate tracking-[0.01em]">
+                          {tab.label}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Crisp Fresnel Specular Rim Catchlight */}
+            <div
+              className="pointer-events-none absolute inset-0 rounded-full"
+              style={{
+                padding: "1.5px",
+                background: isScrubbing
+                  ? "linear-gradient(160deg, rgba(255,255,255,0.92) 0%, rgba(165,225,255,0.48) 38%, rgba(255,255,255,0.14) 68%, rgba(255,255,255,0.68) 100%)"
+                  : "linear-gradient(170deg, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0.12) 55%, rgba(255,255,255,0.34) 100%)",
+                WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                WebkitMaskComposite: "xor",
+                mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                maskComposite: "exclude",
+              }}
+            />
+          </div>
+        )}
       </div>
     </LiquidGlassSurface>
   );

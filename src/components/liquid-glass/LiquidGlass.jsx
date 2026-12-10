@@ -1,4 +1,4 @@
-﻿import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createMeniscusDisplacementDataUrl } from "./displacement-map";
 
 export function LiquidGlassSurface({
@@ -56,10 +56,9 @@ export function LiquidGlassSurface({
     onPointerMove?.(event);
   };
 
-  // Defaults tuned for "clear" optical calibration (user request)
   const resolvedBlur = blur ?? (variant === "clear" ? 7 : 14);
   const resolvedSaturation = saturation ?? (variant === "clear" ? 195 : 185);
-  const resolvedSpecular = specularIntensity ?? (variant === "clear" ? 0.72 : 0.72);
+  const resolvedSpecular = specularIntensity ?? 0.72;
 
   const fallbackFilter = `blur(${resolvedBlur}px) saturate(${resolvedSaturation}%) contrast(106%)`;
   const supportsSvgBackdrop =

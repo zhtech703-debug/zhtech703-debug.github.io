@@ -126,8 +126,8 @@ export default function RekapKasSheet({ open, onClose, onNotify }) {
       title="Rekap Kas"
       subtitle="Tabel 6 kolom: tanggal, judul, kategori, pemasukan, pengeluaran, keterangan."
       badge={
-        <span className="inline-flex items-center gap-1 rounded-full border border-sky-200/15 bg-sky-300/[0.08] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-glacier">
-          <FileSpreadsheet size={10} strokeWidth={2.1} />
+        <span className="inline-flex items-center gap-1 rounded-full border border-sky-200/15 bg-sky-300/[0.08] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-glacier">
+          <FileSpreadsheet size={11} strokeWidth={2.1} />
           {period === "custom" && rangeError ? "Rentang tidak valid" : `${report.rows.length} baris`}
         </span>
       }
@@ -147,7 +147,7 @@ export default function RekapKasSheet({ open, onClose, onNotify }) {
       {period === "custom" && (
         <div className="mt-3 grid grid-cols-2 gap-2.5">
           <label className="block">
-            <span className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">Mulai</span>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Mulai</span>
             <input
               type="date"
               value={customStart}
@@ -155,11 +155,11 @@ export default function RekapKasSheet({ open, onClose, onNotify }) {
                 setCustomStart(event.target.value);
                 setError("");
               }}
-              className="mt-1.5 w-full rounded-[14px] border border-white/[0.08] bg-[#0B1322] px-3 py-2.5 text-[10px] font-medium text-slate-200 outline-none transition focus:border-sky-200/30"
+              className="mt-1.5 w-full rounded-[14px] border border-white/[0.08] bg-[#0B1322] px-3 py-2.5 text-[11px] font-medium text-slate-200 outline-none transition focus:border-sky-200/30"
             />
           </label>
           <label className="block">
-            <span className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">Sampai</span>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Sampai</span>
             <input
               type="date"
               value={customEnd}
@@ -167,7 +167,7 @@ export default function RekapKasSheet({ open, onClose, onNotify }) {
                 setCustomEnd(event.target.value);
                 setError("");
               }}
-              className="mt-1.5 w-full rounded-[14px] border border-white/[0.08] bg-[#0B1322] px-3 py-2.5 text-[10px] font-medium text-slate-200 outline-none transition focus:border-sky-200/30"
+              className="mt-1.5 w-full rounded-[14px] border border-white/[0.08] bg-[#0B1322] px-3 py-2.5 text-[11px] font-medium text-slate-200 outline-none transition focus:border-sky-200/30"
             />
           </label>
         </div>
@@ -177,8 +177,8 @@ export default function RekapKasSheet({ open, onClose, onNotify }) {
 
       {period === "custom" && rangeError ? (
         <div className="mt-4 rounded-[20px] border border-white/[0.07] bg-white/[0.02] px-4 py-8 text-center">
-          <p className="text-[10px] font-semibold text-slate-300">Rentang belum valid</p>
-          <p className="mt-1 text-[9px] font-medium text-slate-500">Perbaiki tanggal mulai/selesai untuk melihat rekap.</p>
+          <p className="text-[11.5px] font-semibold text-slate-300">Rentang belum valid</p>
+          <p className="mt-1 text-[10.5px] font-medium text-slate-400">Perbaiki tanggal mulai/selesai untuk melihat rekap.</p>
         </div>
       ) : (
         <>
@@ -197,7 +197,7 @@ export default function RekapKasSheet({ open, onClose, onNotify }) {
             <div className="overflow-x-auto">
               <table className="min-w-[640px] w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-white/[0.07] bg-white/[0.03] text-[7.5px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                  <tr className="border-b border-white/[0.07] bg-white/[0.03] text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400">
                     <th className="px-3 py-2.5">Tanggal</th>
                     <th className="px-3 py-2.5">Judul</th>
                     <th className="px-3 py-2.5">Kategori</th>
@@ -209,23 +209,23 @@ export default function RekapKasSheet({ open, onClose, onNotify }) {
                 <tbody>
                   {report.rows.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-3 py-8 text-center text-[9px] font-medium text-slate-500">
+                      <td colSpan={6} className="px-3 py-8 text-center text-[11px] font-medium text-slate-400">
                         Tidak ada transaksi pada periode ini.
                       </td>
                     </tr>
                   ) : (
                     report.rows.map((row) => (
                       <tr key={row.id} className="border-b border-white/[0.04] last:border-b-0">
-                        <td className="whitespace-nowrap px-3 py-2 text-[9px] font-medium text-slate-400">{localDateStamp(row.date)}</td>
-                        <td className="min-w-[140px] px-3 py-2 text-[9px] font-medium text-slate-200">{row.name}</td>
-                        <td className="min-w-[140px] px-3 py-2 text-[9px] font-medium text-slate-400">{row.pos || "—"}</td>
-                        <td className="whitespace-nowrap px-3 py-2 text-right text-[9px] font-semibold tabular-nums text-mint">
+                        <td className="whitespace-nowrap px-3 py-2.5 text-[10.5px] font-medium text-slate-400">{localDateStamp(row.date)}</td>
+                        <td className="min-w-[140px] px-3 py-2.5 text-[10.5px] font-medium text-slate-200">{row.name}</td>
+                        <td className="min-w-[140px] px-3 py-2.5 text-[10.5px] font-medium text-slate-400">{row.pos || "—"}</td>
+                        <td className="whitespace-nowrap px-3 py-2.5 text-right text-[10.5px] font-semibold tabular-nums text-mint">
                           {row.income ? formatRupiah(row.income) : ""}
                         </td>
-                        <td className="whitespace-nowrap px-3 py-2 text-right text-[9px] font-semibold tabular-nums text-slate-200">
+                        <td className="whitespace-nowrap px-3 py-2.5 text-right text-[10.5px] font-semibold tabular-nums text-slate-200">
                           {row.expense ? formatRupiah(row.expense) : ""}
                         </td>
-                        <td className="min-w-[140px] px-3 py-2 text-[9px] font-medium text-slate-500">{row.note || ""}</td>
+                        <td className="min-w-[140px] px-3 py-2.5 text-[10.5px] font-medium text-slate-400">{row.note || ""}</td>
                       </tr>
                     ))
                   )}
@@ -240,7 +240,7 @@ export default function RekapKasSheet({ open, onClose, onNotify }) {
         <button
           type="button"
           onClick={onClose}
-          className="flex-1 rounded-[16px] border border-white/[0.08] bg-white/[0.03] py-3.5 text-[9.5px] font-semibold text-slate-300 transition hover:bg-white/[0.06]"
+          className="flex-1 rounded-[16px] border border-white/[0.08] bg-white/[0.03] py-3.5 text-[11px] font-semibold text-slate-300 transition hover:bg-white/[0.06]"
         >
           Tutup
         </button>
@@ -248,9 +248,9 @@ export default function RekapKasSheet({ open, onClose, onNotify }) {
           type="button"
           onClick={handleExport}
           disabled={busy || Boolean(rangeError)}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-[16px] bg-[#CFEDFF] py-3.5 text-[9.5px] font-bold text-[#07131F] transition hover:bg-[#E2F6FF] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-[16px] bg-[#CFEDFF] py-3.5 text-[11px] font-bold text-[#07131F] transition hover:bg-[#E2F6FF] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
         >
-          <Download size={13} strokeWidth={2.2} />
+          <Download size={14} strokeWidth={2.2} />
           {busy ? "Menyiapkan..." : "Ekspor Excel"}
         </button>
       </div>
@@ -267,8 +267,8 @@ function SummaryCard({ label, value, prefix = "", tone = "slate" }) {
   };
   return (
     <div className={`rounded-[16px] border px-3 py-3 ${tones[tone] ?? tones.slate}`}>
-      <p className="text-[7.5px] font-semibold uppercase tracking-[0.12em] text-slate-500">{label}</p>
-      <p className="mt-1.5 text-[11px] font-semibold tracking-[-0.02em] tabular-nums">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">{label}</p>
+      <p className="mt-1.5 text-[11.5px] font-semibold tracking-[-0.02em] tabular-nums">
         {prefix}{value}
       </p>
     </div>

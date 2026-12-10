@@ -121,14 +121,14 @@ export default function Debts({ onNotify }) {
             <h1 className="mt-2 text-[28px] font-semibold leading-none tracking-[-0.045em] text-white">
               Hutang<span className="text-glacier">.</span>
             </h1>
-            <p className="mt-2 text-[10px] font-medium text-slate-500">
+            <p className="mt-2 text-[11px] font-medium text-slate-400">
               Piutang &amp; kewajiban, terpisah dari saldo kas.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="mt-1 flex items-center gap-1.5 rounded-full border border-sky-200/15 bg-sky-300/[0.08] py-2 pl-2.5 pr-3.5 text-[9px] font-semibold text-glacier transition hover:bg-sky-300/[0.13] active:scale-95"
+            className="mt-1 flex items-center gap-1.5 rounded-full border border-sky-200/15 bg-sky-300/[0.08] py-2 pl-3 pr-3.5 text-[11px] font-semibold text-glacier transition hover:bg-sky-300/[0.13] active:scale-95"
           >
             <Plus size={13} strokeWidth={2.2} />
             Catat
@@ -148,7 +148,7 @@ export default function Debts({ onNotify }) {
           />
 
           <div className="relative">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.075] bg-white/[0.045] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.13em] text-slate-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.075] bg-white/[0.045] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-300">
               <Wallet size={11} strokeWidth={1.9} className="text-glacier" />
               Posisi bersih
             </span>
@@ -159,7 +159,7 @@ export default function Debts({ onNotify }) {
             >
               {formatRupiah(totals.net)}
             </p>
-            <p className="mt-1.5 text-[9px] font-medium text-slate-400">
+            <p className="mt-1.5 text-[11px] font-medium text-slate-400">
               Piutang dikurangi hutang berjalan
             </p>
 
@@ -172,34 +172,34 @@ export default function Debts({ onNotify }) {
 
             <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/[0.07] pt-4">
               <div>
-                <p className="flex items-center gap-1 text-[8px] font-semibold uppercase tracking-[0.13em] text-mint/75">
+                <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-mint/85">
                   <ArrowDownLeft size={10} strokeWidth={2.2} />
                   Piutang · memberi
                 </p>
-                <p className="mt-1 text-[13px] font-semibold text-slate-100 tabular-nums">
+                <p className="mt-1 text-[13.5px] font-semibold text-slate-100 tabular-nums">
                   {formatRupiah(totals.receivable)}
                 </p>
-                <p className="mt-0.5 text-[8px] text-slate-500">
+                <p className="mt-0.5 text-[10px] text-slate-400">
                   {totals.receivableCount} catatan berjalan
                 </p>
               </div>
               <div className="border-l border-white/[0.07] pl-3">
-                <p className="flex items-center gap-1 text-[8px] font-semibold uppercase tracking-[0.13em] text-[#FFCE8F]/80">
+                <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#FFCE8F]/85">
                   <ArrowUpRight size={10} strokeWidth={2.2} />
                   Hutang · menerima
                 </p>
-                <p className="mt-1 text-[13px] font-semibold text-slate-100 tabular-nums">
+                <p className="mt-1 text-[13.5px] font-semibold text-slate-100 tabular-nums">
                   {formatRupiah(totals.payable)}
                 </p>
-                <p className="mt-0.5 text-[8px] text-slate-500">
+                <p className="mt-0.5 text-[10px] text-slate-400">
                   {totals.payableCount} catatan berjalan
                 </p>
               </div>
             </div>
 
             {(totals.overdueCount > 0 || totals.dueSoonCount > 0) && (
-              <div className="mt-3 flex items-center gap-1.5 rounded-[13px] border border-[#FFCE8F]/15 bg-[#FFCE8F]/[0.06] px-2.5 py-2 text-[8.5px] font-medium text-[#FFD9A8]">
-                <AlertTriangle size={11} strokeWidth={2} className="shrink-0" />
+              <div className="mt-3 flex items-center gap-1.5 rounded-[13px] border border-[#FFCE8F]/15 bg-[#FFCE8F]/[0.06] px-3 py-2 text-[10.5px] font-medium text-[#FFD9A8]">
+                <AlertTriangle size={12} strokeWidth={2} className="shrink-0" />
                 {totals.overdueCount > 0
                   ? `${totals.overdueCount} catatan lewat jatuh tempo`
                   : `${totals.dueSoonCount} catatan jatuh tempo minggu ini`}
@@ -219,7 +219,7 @@ export default function Debts({ onNotify }) {
                 type="button"
                 onClick={() => setFilter(item.id)}
                 aria-pressed={active}
-                className={`shrink-0 rounded-full border px-3.5 py-2 text-[10px] font-semibold transition-all duration-200 active:scale-[0.97] ${
+                className={`shrink-0 rounded-full border px-3.5 py-2 text-[11px] font-semibold transition-all duration-200 active:scale-[0.97] ${
                   active
                     ? "border-transparent bg-[#CDEEFF] text-[#07131F] shadow-[0_7px_22px_-10px_rgba(174,227,255,.7)]"
                     : "border-white/[0.07] bg-white/[0.03] text-slate-400 hover:border-white/[0.12] hover:text-slate-200"
@@ -227,8 +227,8 @@ export default function Debts({ onNotify }) {
               >
                 {item.label}
                 <span
-                  className={`ml-1.5 text-[8px] ${
-                    active ? "text-[#07131F]/55" : "text-slate-600"
+                  className={`ml-1.5 text-[10px] ${
+                    active ? "text-[#07131F]/65" : "text-slate-500"
                   }`}
                 >
                   {counts[item.id]}
@@ -242,20 +242,20 @@ export default function Debts({ onNotify }) {
       <section className="mt-4 px-5">
         {filtered.length === 0 ? (
           <div className="rounded-[26px] border border-dashed border-white/[0.09] bg-white/[0.018] px-6 py-10 text-center">
-            <span className="mx-auto grid h-12 w-12 place-items-center rounded-[17px] border border-white/[0.06] bg-white/[0.035] text-slate-500">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-[17px] border border-white/[0.06] bg-white/[0.035] text-slate-400">
               <Wallet size={20} strokeWidth={1.6} />
             </span>
-            <p className="mt-4 text-[12px] font-semibold text-slate-200">
+            <p className="mt-4 text-[13px] font-semibold text-slate-200">
               {filter === "paid" ? "Belum ada catatan lunas" : "Belum ada catatan"}
             </p>
-            <p className="mx-auto mt-1.5 max-w-[230px] text-[9.5px] leading-relaxed text-slate-500">
+            <p className="mx-auto mt-1.5 max-w-[240px] text-[11px] leading-relaxed text-slate-400">
               Catat uang yang kamu pinjamkan atau pinjaman yang kamu terima agar
               tidak lupa pelunasannya.
             </p>
             <button
               type="button"
               onClick={() => setAddOpen(true)}
-              className="mt-4 rounded-full border border-sky-200/15 bg-sky-300/[0.08] px-4 py-2 text-[9px] font-semibold text-glacier transition hover:bg-sky-300/[0.13]"
+              className="mt-4 rounded-full border border-sky-200/15 bg-sky-300/[0.08] px-4 py-2 text-[11px] font-semibold text-glacier transition hover:bg-sky-300/[0.13]"
             >
               Catat sekarang
             </button>
@@ -281,10 +281,10 @@ export default function Debts({ onNotify }) {
               <ShieldCheck size={15} strokeWidth={1.9} />
             </span>
             <div>
-              <p className="text-[10px] font-semibold text-slate-200">
+              <p className="text-[11.5px] font-semibold text-slate-200">
                 Pencatatan yang aman
               </p>
-              <p className="mt-1 text-[9px] leading-relaxed text-slate-500">
+              <p className="mt-1 text-[10.5px] leading-relaxed text-slate-400">
                 Catatan hutang tersimpan lokal. Kamu bisa memilih untuk
                 mencatatnya ke kas agar saldo rekening ikut menyesuaikan.
               </p>
@@ -348,22 +348,22 @@ function DebtCard({ debt, onOpen, onPay }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-[12px] font-semibold text-slate-100">
+              <p className="truncate text-[13px] font-semibold text-slate-100">
                 {debt.counterparty}
               </p>
-              <p className="mt-0.5 truncate text-[8.5px] font-medium text-slate-500">
+              <p className="mt-0.5 truncate text-[10.5px] font-medium text-slate-400">
                 {meta.label} · {meta.helper}
               </p>
             </div>
             <div className="shrink-0 text-right">
               <p
-                className={`text-[13px] font-semibold tabular-nums ${
+                className={`text-[13.5px] font-semibold tabular-nums ${
                   isPaid ? "text-mint" : "text-white"
                 }`}
               >
                 {isPaid ? "Lunas" : formatRupiah(outstanding)}
               </p>
-              <p className="mt-0.5 text-[8px] text-slate-600">
+              <p className="mt-0.5 text-[10px] text-slate-400">
                 dari {formatRupiahCompact(debt.amount)}
               </p>
             </div>
@@ -382,34 +382,34 @@ function DebtCard({ debt, onOpen, onPay }) {
 
           <div className="mt-2 flex items-center justify-between gap-2">
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[8px] font-semibold ${
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                 due.tone === "danger"
                   ? "bg-[#FF9C9C]/10 text-[#FFC2C2]"
                   : due.tone === "warning"
                     ? "bg-[#FFCE8F]/10 text-[#FFD9A8]"
                     : due.tone === "success"
                       ? "bg-mint/[0.09] text-mint"
-                      : "bg-white/[0.04] text-slate-500"
+                      : "bg-white/[0.04] text-slate-400"
               }`}
             >
               {due.tone === "danger" ? (
-                <AlertTriangle size={9} strokeWidth={2.2} />
+                <AlertTriangle size={10} strokeWidth={2.2} />
               ) : due.tone === "success" ? (
-                <CheckCircle2 size={9} strokeWidth={2.2} />
+                <CheckCircle2 size={10} strokeWidth={2.2} />
               ) : (
-                <Clock3 size={9} strokeWidth={2.2} />
+                <Clock3 size={10} strokeWidth={2.2} />
               )}
               {due.label}
             </span>
-            <span className="text-[8px] font-medium text-slate-600">
+            <span className="text-[10px] font-medium text-slate-400">
               {paid > 0 ? `${formatRupiahCompact(paid)} dibayar` : "Belum ada pelunasan"}
             </span>
           </div>
         </div>
 
         <ChevronRight
-          size={14}
-          className="mt-1 shrink-0 text-slate-700 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-400"
+          size={15}
+          className="mt-1 shrink-0 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-300"
         />
       </button>
 
@@ -418,12 +418,12 @@ function DebtCard({ debt, onOpen, onPay }) {
           <button
             type="button"
             onClick={onPay}
-            className="flex items-center gap-1 rounded-full border border-sky-200/15 bg-sky-300/[0.07] px-3 py-1.5 text-[8.5px] font-semibold text-glacier transition hover:bg-sky-300/[0.12]"
+            className="flex items-center gap-1 rounded-full border border-sky-200/15 bg-sky-300/[0.07] px-3 py-1.5 text-[10.5px] font-semibold text-glacier transition hover:bg-sky-300/[0.12]"
           >
-            <Wallet size={10} strokeWidth={2} />
+            <Wallet size={11} strokeWidth={2} />
             Catat pelunasan
           </button>
-          <span className="text-[8px] font-medium text-slate-600">
+          <span className="text-[10px] font-medium text-slate-400">
             Sisa {formatRupiah(outstanding)}
           </span>
         </div>
@@ -499,8 +499,8 @@ function AddDebtSheet({ open, accounts, onClose, onSaved, addDebt }) {
       title="Catat hutang"
       subtitle="Pisahkan piutang (kamu memberi) dan hutang (kamu menerima) agar posisi keuangan jelas."
       badge={
-        <span className="inline-flex items-center gap-1 rounded-full border border-mint/[0.14] bg-mint/[0.07] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-mint">
-          <ShieldCheck size={10} strokeWidth={2.1} />
+        <span className="inline-flex items-center gap-1 rounded-full border border-mint/[0.14] bg-mint/[0.07] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-mint">
+          <ShieldCheck size={11} strokeWidth={2.1} />
           Tersimpan lokal
         </span>
       }
@@ -519,19 +519,19 @@ function AddDebtSheet({ open, accounts, onClose, onSaved, addDebt }) {
                   setError("");
                 }}
                 aria-pressed={active}
-                className={`rounded-[13px] px-2 py-2.5 text-left transition ${
+                className={`rounded-[13px] px-2.5 py-2.5 text-left transition ${
                   active
                     ? "bg-[#CFEDFF] text-[#07131F] shadow-[0_8px_22px_-12px_rgba(180,228,255,.9)]"
                     : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-200"
                 }`}
               >
-                <span className="flex items-center gap-1.5 text-[10px] font-bold">
+                <span className="flex items-center gap-1.5 text-[11px] font-bold">
                   <Icon size={13} strokeWidth={2.2} />
                   {meta.short}
                 </span>
                 <span
-                  className={`mt-0.5 block text-[8px] font-medium ${
-                    active ? "text-[#07131F]/65" : "text-slate-600"
+                  className={`mt-0.5 block text-[10px] font-medium ${
+                    active ? "text-[#07131F]/70" : "text-slate-400"
                   }`}
                 >
                   {meta.helper}
@@ -700,13 +700,13 @@ function PaymentSheet({ debt, accounts, onClose, onSaved, addDebtPayment }) {
       subtitle={`${meta.label} ${debt.counterparty} · sisa ${formatRupiah(outstanding)}`}
       badge={
         <span
-          className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em]"
+          className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em]"
           style={{ background: meta.soft, color: meta.accent }}
         >
           {isReceivable ? (
-            <ArrowDownLeft size={10} strokeWidth={2.2} />
+            <ArrowDownLeft size={11} strokeWidth={2.2} />
           ) : (
-            <ArrowUpRight size={10} strokeWidth={2.2} />
+            <ArrowUpRight size={11} strokeWidth={2.2} />
           )}
           {meta.helper}
         </span>
@@ -824,7 +824,7 @@ function DebtDetailSheet({ debt, transactions, onClose, onPay, onDelete }) {
         >
           <DirectionIcon size={26} strokeWidth={1.9} />
         </span>
-        <p className="mt-4 text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+        <p className="mt-4 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-slate-400">
           {meta.label} · {meta.helper}
         </p>
         <h2 className="mt-2 text-[20px] font-semibold tracking-[-0.03em] text-white">
@@ -837,11 +837,11 @@ function DebtDetailSheet({ debt, transactions, onClose, onPay, onDelete }) {
         >
           {outstanding <= 0 ? "Lunas" : formatRupiah(outstanding)}
         </p>
-        <p className="mt-1.5 text-[9px] text-slate-500">
+        <p className="mt-1.5 text-[11px] text-slate-400">
           dari total {formatRupiah(debt.amount)}
         </p>
         <span
-          className={`mt-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[8.5px] font-semibold ${
+          className={`mt-3 inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10.5px] font-semibold ${
             due.tone === "danger"
               ? "bg-[#FF9C9C]/10 text-[#FFC2C2]"
               : due.tone === "warning"
@@ -851,7 +851,7 @@ function DebtDetailSheet({ debt, transactions, onClose, onPay, onDelete }) {
                   : "bg-white/[0.04] text-slate-400"
           }`}
         >
-          <Clock3 size={10} strokeWidth={2.2} />
+          <Clock3 size={11} strokeWidth={2.2} />
           {due.label}
         </span>
       </div>
@@ -863,7 +863,7 @@ function DebtDetailSheet({ debt, transactions, onClose, onPay, onDelete }) {
             style={{ width: `${percent}%` }}
           />
         </div>
-        <div className="mt-1.5 flex items-center justify-between text-[8px] font-medium text-slate-600">
+        <div className="mt-1.5 flex items-center justify-between text-[10px] font-medium text-slate-400">
           <span>{formatRupiah(paid)} dibayar</span>
           <span>{percent}%</span>
         </div>
@@ -882,10 +882,10 @@ function DebtDetailSheet({ debt, transactions, onClose, onPay, onDelete }) {
 
       {debt.note && (
         <div className="mt-3 rounded-[20px] border border-white/[0.055] bg-white/[0.02] px-4 py-3">
-          <p className="text-[8px] font-semibold uppercase tracking-[0.15em] text-slate-600">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-400">
             Catatan
           </p>
-          <p className="mt-1.5 text-[10px] leading-relaxed text-slate-300">
+          <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-300">
             {debt.note}
           </p>
         </div>
@@ -893,15 +893,15 @@ function DebtDetailSheet({ debt, transactions, onClose, onPay, onDelete }) {
 
       <div className="mt-4">
         <div className="flex items-center justify-between">
-          <p className="text-[10px] font-semibold text-slate-200">
+          <p className="text-[11.5px] font-semibold text-slate-200">
             Riwayat pelunasan
           </p>
-          <span className="text-[8px] font-medium text-slate-600">
+          <span className="text-[10px] font-medium text-slate-400">
             {payments.length} catatan
           </span>
         </div>
         {payments.length === 0 ? (
-          <p className="mt-2 rounded-[16px] border border-dashed border-white/[0.08] px-3 py-4 text-center text-[8.5px] text-slate-600">
+          <p className="mt-2 rounded-[16px] border border-dashed border-white/[0.08] px-3 py-4 text-center text-[10.5px] text-slate-400">
             Belum ada pelunasan.
           </p>
         ) : (
@@ -912,14 +912,14 @@ function DebtDetailSheet({ debt, transactions, onClose, onPay, onDelete }) {
                 className="flex items-center justify-between gap-3 border-b border-white/[0.05] px-3.5 py-2.5 last:border-b-0"
               >
                 <div className="min-w-0">
-                  <p className="text-[9.5px] font-semibold text-slate-200">
+                  <p className="text-[11px] font-semibold text-slate-200">
                     {formatRupiah(payment.amount)}
                   </p>
-                  <p className="mt-0.5 truncate text-[8px] text-slate-600">
+                  <p className="mt-0.5 truncate text-[10px] text-slate-400">
                     {formatFullDate(payment.date)} · {payment.note}
                   </p>
                 </div>
-                <CheckCircle2 size={13} className="shrink-0 text-mint" />
+                <CheckCircle2 size={14} className="shrink-0 text-mint" />
               </div>
             ))}
           </div>
@@ -930,9 +930,9 @@ function DebtDetailSheet({ debt, transactions, onClose, onPay, onDelete }) {
         <button
           type="button"
           onClick={onPay}
-          className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-[16px] bg-[#CFEDFF] py-3 text-[9.5px] font-bold text-[#07131F] transition hover:bg-[#E2F6FF] active:scale-[0.98]"
+          className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-[16px] bg-[#CFEDFF] py-3.5 text-[11px] font-bold text-[#07131F] transition hover:bg-[#E2F6FF] active:scale-[0.98]"
         >
-          <Wallet size={13} strokeWidth={2.2} />
+          <Wallet size={14} strokeWidth={2.2} />
           Tambah pelunasan
         </button>
       )}
@@ -940,7 +940,7 @@ function DebtDetailSheet({ debt, transactions, onClose, onPay, onDelete }) {
       <button
         type="button"
         onClick={onClose}
-        className="mt-2.5 w-full rounded-[16px] border border-white/[0.08] bg-white/[0.035] py-3 text-[9px] font-semibold text-slate-300 transition hover:bg-white/[0.06]"
+        className="mt-2.5 w-full rounded-[16px] border border-white/[0.08] bg-white/[0.035] py-3.5 text-[11px] font-semibold text-slate-300 transition hover:bg-white/[0.06]"
       >
         Tutup detail
       </button>
@@ -954,18 +954,18 @@ function DebtDetailSheet({ debt, transactions, onClose, onPay, onDelete }) {
           }
           setConfirmingDelete(true);
         }}
-        className={`mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-[16px] border py-3 text-[9px] font-semibold transition active:scale-[0.98] ${
+        className={`mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-[16px] border py-3.5 text-[11px] font-semibold transition active:scale-[0.98] ${
           confirmingDelete
             ? "border-[#FF9C9C]/30 bg-[#FF9C9C]/[0.1] text-[#FFC2C2]"
-            : "border-white/[0.06] bg-transparent text-slate-500 hover:border-white/[0.12] hover:text-slate-300"
+            : "border-white/[0.06] bg-transparent text-slate-400 hover:border-white/[0.12] hover:text-slate-200"
         }`}
       >
-        <Trash2 size={12} strokeWidth={1.9} />
+        <Trash2 size={13} strokeWidth={1.9} />
         {confirmingDelete
           ? "Tekan sekali lagi untuk menghapus"
           : "Hapus catatan ini"}
       </button>
-      <p className="mt-2 text-center text-[8px] font-medium leading-relaxed text-slate-600">
+      <p className="mt-2 text-center text-[10px] font-medium leading-relaxed text-slate-400">
         {linked.length > 0
           ? `${linked.length} transaksi kas terkait akan ikut dihapus dan saldo disesuaikan.`
           : "Penghapusan hanya berlaku di perangkat ini."}
@@ -977,8 +977,8 @@ function DebtDetailSheet({ debt, transactions, onClose, onPay, onDelete }) {
 function DetailRow({ label, value }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-white/[0.05] px-4 py-3 last:border-b-0">
-      <span className="text-[9px] font-medium text-slate-500">{label}</span>
-      <span className="text-right text-[9.5px] font-semibold text-slate-200">
+      <span className="text-[11px] font-medium text-slate-400">{label}</span>
+      <span className="text-right text-[11px] font-semibold text-slate-200">
         {value}
       </span>
     </div>

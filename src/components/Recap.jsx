@@ -94,14 +94,14 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
             <h1 className="mt-2 text-[28px] font-semibold leading-none tracking-[-0.045em] text-white">
               Rekap<span className="text-glacier">.</span>
             </h1>
-            <p className="mt-2 text-[10px] font-medium text-slate-500">
+            <p className="mt-2 text-[11.5px] font-medium text-slate-400">
               Arus kas, kategori, dan tren mengikuti catatan.
             </p>
           </div>
           <button
             type="button"
             onClick={onOpenExport}
-            className="mt-1 flex items-center gap-1.5 rounded-full border border-sky-200/15 bg-sky-300/[0.08] py-2 pl-3 pr-3.5 text-[9px] font-semibold text-glacier transition hover:bg-sky-300/[0.13] active:scale-95"
+            className="mt-1 flex items-center gap-1.5 rounded-full border border-sky-200/15 bg-sky-300/[0.08] py-2 pl-3 pr-3.5 text-[11px] font-semibold text-glacier transition hover:bg-sky-300/[0.13] active:scale-95"
           >
             <Download size={13} strokeWidth={2.2} />
             Ekspor
@@ -117,10 +117,10 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
                 type="button"
                 onClick={() => setPeriod(item.id)}
                 aria-pressed={active}
-                className={`shrink-0 rounded-full border px-3.5 py-2 text-[10px] font-semibold transition-all duration-200 active:scale-[0.97] ${
+                className={`shrink-0 rounded-full border px-3.5 py-2 text-[11px] font-semibold transition-all duration-200 active:scale-[0.97] ${
                   active
                     ? "border-transparent bg-[#CDEEFF] text-[#07131F] shadow-[0_7px_22px_-10px_rgba(174,227,255,.7)]"
-                    : "border-white/[0.07] bg-white/[0.03] text-slate-400 hover:border-white/[0.12] hover:text-slate-200"
+                    : "border-white/[0.07] bg-white/[0.03] text-slate-300 hover:border-white/[0.12] hover:text-white"
                 }`}
               >
                 {item.label}
@@ -138,12 +138,12 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
             <FileSpreadsheet size={16} strokeWidth={1.9} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[10.5px] font-semibold text-slate-200">Rekap Kas</span>
-            <span className="mt-0.5 block text-[8.5px] font-medium text-slate-500">
+            <span className="block text-[12px] font-semibold text-slate-200">Rekap Kas</span>
+            <span className="mt-0.5 block text-[10.5px] font-medium text-slate-400">
               Tabel tanggal, judul, kategori, pemasukan, pengeluaran, keterangan.
             </span>
           </span>
-          <span className="text-[9px] font-semibold text-glacier">Buka</span>
+          <span className="text-[11px] font-semibold text-glacier">Buka</span>
         </button>
       </header>
 
@@ -159,48 +159,48 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
           />
 
           <div className="relative">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.075] bg-white/[0.045] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.13em] text-slate-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.075] bg-white/[0.045] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-300">
               <CalendarDays size={11} strokeWidth={1.9} className="text-glacier" />
               {resolved.label}
             </span>
 
             <div className="mt-4 grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-mint/75">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-mint/85">
                   Pemasukan
                 </p>
                 <p className="mt-1.5 text-[17px] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
                   {formatRupiah(summary.income)}
                 </p>
                 <p
-                  className={`mt-1.5 flex items-center gap-1 text-[8px] font-medium ${
+                  className={`mt-1.5 flex items-center gap-1 text-[10.5px] font-medium ${
                     incomeChange >= 0 ? "text-mint" : "text-[#FFC2C2]"
                   }`}
                 >
                   {incomeChange >= 0 ? (
-                    <TrendingUp size={10} strokeWidth={2.2} />
+                    <TrendingUp size={11} strokeWidth={2.2} />
                   ) : (
-                    <TrendingDown size={10} strokeWidth={2.2} />
+                    <TrendingDown size={11} strokeWidth={2.2} />
                   )}
                   {Math.abs(incomeChange).toFixed(0)}% vs periode lalu
                 </p>
               </div>
               <div className="border-l border-white/[0.07] pl-3">
-                <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-sky-200/70">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-sky-200/80">
                   Pengeluaran
                 </p>
                 <p className="mt-1.5 text-[17px] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
                   {formatRupiah(summary.expense)}
                 </p>
                 <p
-                  className={`mt-1.5 flex items-center gap-1 text-[8px] font-medium ${
+                  className={`mt-1.5 flex items-center gap-1 text-[10.5px] font-medium ${
                     expenseChange <= 0 ? "text-mint" : "text-[#FFC2C2]"
                   }`}
                 >
                   {expenseChange <= 0 ? (
-                    <TrendingDown size={10} strokeWidth={2.2} />
+                    <TrendingDown size={11} strokeWidth={2.2} />
                   ) : (
-                    <TrendingUp size={10} strokeWidth={2.2} />
+                    <TrendingUp size={11} strokeWidth={2.2} />
                   )}
                   {Math.abs(expenseChange).toFixed(0)}% vs periode lalu
                 </p>
@@ -209,7 +209,7 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
 
             <div className="mt-4 flex items-center justify-between border-t border-white/[0.07] pt-4">
               <div>
-                <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                   Arus kas bersih
                 </p>
                 <p
@@ -221,10 +221,10 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                   Rata-rata / hari
                 </p>
-                <p className="mt-1.5 text-[12px] font-semibold text-slate-200 tabular-nums">
+                <p className="mt-1.5 text-[13px] font-semibold text-slate-200 tabular-nums">
                   {formatRupiah(Math.round(summary.averageDailyExpense))}
                 </p>
               </div>
@@ -232,26 +232,26 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
 
             <div className="mt-3 grid grid-cols-3 gap-2 text-center">
               <div className="rounded-[14px] border border-white/[0.06] bg-white/[0.025] px-2 py-2">
-                <p className="text-[7px] font-semibold uppercase tracking-[0.13em] text-slate-600">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400">
                   Transaksi
                 </p>
-                <p className="mt-1 text-[12px] font-semibold text-slate-200 tabular-nums">
+                <p className="mt-1 text-[13px] font-semibold text-slate-200 tabular-nums">
                   {summary.count}
                 </p>
               </div>
               <div className="rounded-[14px] border border-white/[0.06] bg-white/[0.025] px-2 py-2">
-                <p className="text-[7px] font-semibold uppercase tracking-[0.13em] text-slate-600">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400">
                   Masuk
                 </p>
-                <p className="mt-1 text-[12px] font-semibold text-mint tabular-nums">
+                <p className="mt-1 text-[13px] font-semibold text-mint tabular-nums">
                   {summary.incomeCount}
                 </p>
               </div>
               <div className="rounded-[14px] border border-white/[0.06] bg-white/[0.025] px-2 py-2">
-                <p className="text-[7px] font-semibold uppercase tracking-[0.13em] text-slate-600">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400">
                   Keluar
                 </p>
-                <p className="mt-1 text-[12px] font-semibold text-slate-200 tabular-nums">
+                <p className="mt-1 text-[13px] font-semibold text-slate-200 tabular-nums">
                   {summary.expenseCount}
                 </p>
               </div>
@@ -264,14 +264,14 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
         <div className="rounded-[26px] border border-white/[0.065] bg-[linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.013))] p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                 Arus kas kumulatif
               </p>
-              <p className="mt-1 text-[9px] font-medium text-slate-600">
-                {resolved.label} Â· {daily.length} titik data
+              <p className="mt-1 text-[10.5px] font-medium text-slate-400">
+                {resolved.label} · {daily.length} titik data
               </p>
             </div>
-            <span className="rounded-full border border-white/[0.07] bg-white/[0.03] px-2 py-1 text-[8px] font-semibold text-slate-400">
+            <span className="rounded-full border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 text-[10px] font-semibold text-slate-300">
               Dinamis
             </span>
           </div>
@@ -285,14 +285,14 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
         <div className="rounded-[26px] border border-white/[0.065] bg-[linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.013))] p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                 Pemasukan vs pengeluaran
               </p>
-              <p className="mt-1 text-[9px] font-medium text-slate-600">
+              <p className="mt-1 text-[10.5px] font-medium text-slate-400">
                 6 bulan terakhir
               </p>
             </div>
-            <div className="flex items-center gap-2 text-[8px] font-medium text-slate-500">
+            <div className="flex items-center gap-2.5 text-[10px] font-medium text-slate-400">
               <span className="flex items-center gap-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-mint" />
                 Masuk
@@ -312,20 +312,20 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
       <section data-fold="half" className="mt-5 px-5">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-[13px] font-semibold tracking-[-0.02em] text-slate-100">
+            <p className="text-[14px] font-semibold tracking-[-0.02em] text-slate-100">
               Pengeluaran per kategori
             </p>
-            <p className="mt-0.5 text-[9.5px] font-medium text-slate-600">
-              {categories.length} kategori Â· {resolved.label}
+            <p className="mt-0.5 text-[11px] font-medium text-slate-400">
+              {categories.length} kategori · {resolved.label}
             </p>
           </div>
-          <span className="rounded-full border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.1em] text-slate-500">
+          <span className="rounded-full border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             Donut
           </span>
         </div>
 
         {categories.length === 0 ? (
-          <div className="mt-3 rounded-[22px] border border-dashed border-white/[0.09] bg-white/[0.018] px-6 py-8 text-center text-[9px] text-slate-500">
+          <div className="mt-3 rounded-[22px] border border-dashed border-white/[0.09] bg-white/[0.018] px-6 py-8 text-center text-[11px] text-slate-400">
             Belum ada pengeluaran pada periode ini.
           </div>
         ) : (
@@ -344,10 +344,10 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="truncate text-[9.5px] font-medium text-slate-200">
+                      <p className="truncate text-[11px] font-medium text-slate-200">
                         {category.label}
                       </p>
-                      <p className="shrink-0 text-[9px] font-semibold text-slate-300 tabular-nums">
+                      <p className="shrink-0 text-[10.5px] font-semibold text-slate-300 tabular-nums">
                         {formatRupiahCompact(category.amount)}
                       </p>
                     </div>
@@ -361,7 +361,7 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
                       />
                     </div>
                   </div>
-                  <span className="w-8 shrink-0 text-right text-[8px] font-semibold text-slate-500 tabular-nums">
+                  <span className="w-9 shrink-0 text-right text-[10px] font-semibold text-slate-400 tabular-nums">
                     {Math.round(category.percent)}%
                   </span>
                 </div>
@@ -374,20 +374,20 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
       <section data-fold="half" className="mt-5 px-5">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-[13px] font-semibold tracking-[-0.02em] text-slate-100">
+            <p className="text-[14px] font-semibold tracking-[-0.02em] text-slate-100">
               Merchant terbesar
             </p>
-            <p className="mt-0.5 text-[9.5px] font-medium text-slate-600">
+            <p className="mt-0.5 text-[11px] font-medium text-slate-400">
               Pengeluaran terbesar pada periode ini
             </p>
           </div>
-          <span className="rounded-full border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.1em] text-slate-500">
+          <span className="rounded-full border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             Top 5
           </span>
         </div>
 
         {merchants.length === 0 ? (
-          <div className="mt-3 rounded-[22px] border border-dashed border-white/[0.09] bg-white/[0.018] px-6 py-8 text-center text-[9px] text-slate-500">
+          <div className="mt-3 rounded-[22px] border border-dashed border-white/[0.09] bg-white/[0.018] px-6 py-8 text-center text-[11px] text-slate-400">
             Belum ada pengeluaran pada periode ini.
           </div>
         ) : (
@@ -398,19 +398,19 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
                 className="flex items-center justify-between gap-3 border-b border-white/[0.05] px-4 py-3 last:border-b-0"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[10px] border border-white/[0.05] bg-white/[0.03] text-[9px] font-bold text-slate-400">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[10px] border border-white/[0.05] bg-white/[0.03] text-[10.5px] font-bold text-slate-300">
                     {index + 1}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-[10px] font-semibold text-slate-200">
+                    <p className="truncate text-[12px] font-semibold text-slate-200">
                       {merchant.name}
                     </p>
-                    <p className="text-[8px] font-medium text-slate-600">
+                    <p className="text-[10.5px] font-medium text-slate-400">
                       {merchant.count} transaksi
                     </p>
                   </div>
                 </div>
-                <p className="shrink-0 text-[10.5px] font-semibold tabular-nums text-white">
+                <p className="shrink-0 text-[12px] font-semibold tabular-nums text-white">
                   {formatRupiah(merchant.amount)}
                 </p>
               </div>
@@ -426,10 +426,10 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
               <Sparkles size={15} strokeWidth={1.9} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-semibold text-slate-200">
+              <p className="text-[12px] font-semibold text-slate-200">
                 Ringkasan periode
               </p>
-              <p className="mt-1 text-[9px] leading-relaxed text-slate-500">
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
                 {summary.net >= 0
                   ? `Kamu surplus ${formatRupiah(summary.net)} pada periode ini. Tabungan dan dana darurat bisa ditambah.`
                   : `Kamu defisit ${formatRupiah(Math.abs(summary.net))}. Kurangi pengeluaran tidak wajib sampai arus kas positif.`}
@@ -437,7 +437,7 @@ export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
             </div>
             <ArrowUpRight
               size={14}
-              className="shrink-0 text-slate-600"
+              className="shrink-0 text-slate-500"
             />
           </div>
         </div>

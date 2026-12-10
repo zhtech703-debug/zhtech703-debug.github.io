@@ -219,8 +219,8 @@ export default function ImportRekapSheet({ open, onClose }) {
       title="Impor rekap"
       subtitle="Baca tabel rekap kas 6 kolom dari file Excel atau CSV di perangkat ini. File tidak diunggah ke server."
       badge={
-        <span className="inline-flex items-center gap-1 rounded-full border border-mint/[0.14] bg-mint/[0.07] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-mint">
-          <ShieldCheck size={10} strokeWidth={2.1} />
+        <span className="inline-flex items-center gap-1 rounded-full border border-mint/[0.14] bg-mint/[0.07] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-mint">
+          <ShieldCheck size={11} strokeWidth={2.1} />
           Diproses lokal
         </span>
       }
@@ -291,19 +291,19 @@ export default function ImportRekapSheet({ open, onClose }) {
             <span className="grid h-12 w-12 place-items-center rounded-[16px] border border-sky-100/10 bg-sky-200/[0.08] text-glacier">
               <Upload size={21} strokeWidth={1.8} />
             </span>
-            <p className="mt-3 text-[11.5px] font-semibold text-slate-200">
+            <p className="mt-3 text-[12px] font-semibold text-slate-200">
               {reading ? "Membaca file…" : "Pilih file rekap"}
             </p>
-            <p className="mt-1 text-[9px] font-medium text-slate-500">
+            <p className="mt-1 text-[10.5px] font-medium text-slate-400">
               atau tarik ke sini · .xlsx, .csv, .txt · maksimal 4 MB
             </p>
           </div>
 
           <div className="mt-4 rounded-[20px] border border-white/[0.06] bg-white/[0.02] p-3.5">
-            <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
               Format yang dibaca
             </p>
-            <ul className="mt-2 space-y-1.5 text-[9px] leading-relaxed text-slate-400">
+            <ul className="mt-2 space-y-1.5 text-[10.5px] leading-relaxed text-slate-400">
               <li>
                 • Kolom TANGGAL, JUDUL, KATEGORI, PEMASUKAN, PENGELUARAN,
                 KETERANGAN.
@@ -351,10 +351,10 @@ function PreviewView({
           <FileSpreadsheet size={16} strokeWidth={1.9} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[10.5px] font-semibold text-slate-200">
+          <p className="truncate text-[11.5px] font-semibold text-slate-200">
             {fileName}
           </p>
-          <p className="mt-0.5 text-[8.5px] font-medium text-slate-500">
+          <p className="mt-0.5 text-[10.5px] font-medium text-slate-400">
             {candidates.length} baris · {readyCount} siap
             {duplicateCount > 0 ? ` · ${duplicateCount} duplikat` : ""}
             {invalidCount > 0 ? ` · ${invalidCount} dilewati` : ""}
@@ -363,7 +363,7 @@ function PreviewView({
         <button
           type="button"
           onClick={onBack}
-          className="shrink-0 rounded-full border border-white/[0.07] bg-white/[0.03] px-2.5 py-1.5 text-[8px] font-semibold text-slate-400 transition hover:text-white"
+          className="shrink-0 rounded-full border border-white/[0.07] bg-white/[0.03] px-3 py-1.5 text-[10px] font-semibold text-slate-300 transition hover:text-white"
         >
           Ganti
         </button>
@@ -377,7 +377,7 @@ function PreviewView({
             onChange={onAccountChange}
           />
         ) : (
-          <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
             Rekening kas
           </p>
         )}
@@ -386,9 +386,9 @@ function PreviewView({
           <button
             type="button"
             onClick={onCreateKas}
-            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-[15px] border border-sky-200/15 bg-sky-300/[0.07] py-2.5 text-[9px] font-semibold text-glacier transition hover:bg-sky-300/[0.12] active:scale-[0.98]"
+            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-[15px] border border-sky-200/15 bg-sky-300/[0.07] py-2.5 text-[10.5px] font-semibold text-glacier transition hover:bg-sky-300/[0.12] active:scale-[0.98]"
           >
-            <Plus size={12} strokeWidth={2.2} />
+            <Plus size={13} strokeWidth={2.2} />
             Buat Kas Operasional
           </button>
         )}
@@ -414,7 +414,7 @@ function PreviewView({
             value={defaultCategory}
             onChange={(event) => onDefaultCategoryChange(event.target.value)}
             aria-label="Kategori default"
-            className="mt-2 w-full rounded-[11px] border border-white/[0.08] bg-[#0B1322] px-2 py-2 text-[9.5px] font-medium text-slate-200 outline-none transition focus:border-sky-200/30"
+            className="mt-2 w-full rounded-[11px] border border-white/[0.08] bg-[#0B1322] px-2.5 py-2 text-[11px] font-medium text-slate-200 outline-none transition focus:border-sky-200/30"
           >
             {expenseCategories.map((category) => (
               <option key={category} value={category}>
@@ -427,10 +427,10 @@ function PreviewView({
 
       <div className="mt-4 rounded-[20px] border border-white/[0.065] bg-white/[0.022] p-3">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
             Pratinjau
           </p>
-          <p className="text-[8px] font-medium text-slate-600">
+          <p className="text-[10px] font-medium text-slate-400">
             {readyCount} siap
             {duplicateCount > 0 ? ` · ${duplicateCount} duplikat` : ""}
             {invalidCount > 0 ? ` · ${invalidCount} dilewati` : ""}
@@ -446,16 +446,16 @@ function PreviewView({
             {preview.map((row) => (
               <div
                 key={row.rowNumber}
-                className="flex items-center gap-2 rounded-[11px] bg-white/[0.025] px-2 py-1.5"
+                className="flex items-center gap-2 rounded-[11px] bg-white/[0.025] px-2.5 py-2"
               >
-                <span className="w-11 shrink-0 text-[7.5px] font-semibold text-slate-500">
+                <span className="w-12 shrink-0 text-[10px] font-semibold text-slate-400">
                   {row.date ? formatShortDate(row.date) : "—"}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[9.5px] font-medium text-slate-200">
+                  <p className="truncate text-[11px] font-medium text-slate-200">
                     {row.name || "—"}
                   </p>
-                  <p className="truncate text-[7.5px] font-medium text-slate-600">
+                  <p className="truncate text-[10px] font-medium text-slate-400">
                     {row.pos || "tanpa pos"} ·{" "}
                     {row.valid
                       ? row.duplicate
@@ -465,12 +465,12 @@ function PreviewView({
                   </p>
                 </div>
                 <p
-                  className={`shrink-0 text-[9.5px] font-semibold tabular-nums ${
+                  className={`shrink-0 text-[11px] font-semibold tabular-nums ${
                     row.valid
                       ? row.type === "income"
                         ? "text-mint"
                         : "text-slate-200"
-                      : "text-slate-600"
+                      : "text-slate-500"
                   }`}
                 >
                   {row.valid
@@ -483,7 +483,7 @@ function PreviewView({
         )}
 
         {candidates.length > preview.length && (
-          <p className="mt-2 text-center text-[8px] font-medium text-slate-600">
+          <p className="mt-2 text-center text-[10px] font-medium text-slate-400">
             +{candidates.length - preview.length} baris lainnya
           </p>
         )}
@@ -507,7 +507,7 @@ function PreviewView({
         </SubmitButton>
       </div>
 
-      <p className="mt-2.5 text-center text-[8px] font-medium text-slate-600">
+      <p className="mt-2.5 text-center text-[10px] font-medium text-slate-400">
         Baris duplikat (tanggal, nama, nominal, rekening, pos, keterangan sama)
         dilewati.
       </p>
@@ -525,18 +525,18 @@ function ResultView({ result, onClose }) {
         <p className="mt-4 text-[24px] font-semibold tracking-[-0.04em] text-white">
           {result.imported} transaksi
         </p>
-        <p className="mt-1 text-[10px] font-medium text-mint">
+        <p className="mt-1 text-[11px] font-medium text-mint">
           berhasil diimpor ke perangkat ini
         </p>
 
-        <div className="mt-4 flex items-center gap-4 text-[8.5px] font-medium text-slate-500">
+        <div className="mt-4 flex items-center gap-4 text-[10.5px] font-medium text-slate-400">
           <span>{result.duplicates} duplikat dilewati</span>
-          <span className="h-1 w-1 rounded-full bg-slate-700" />
+          <span className="h-1 w-1 rounded-full bg-slate-500" />
           <span>{result.invalid} baris tidak valid</span>
         </div>
       </div>
 
-      <p className="mt-3 text-center text-[8.5px] leading-relaxed text-slate-600">
+      <p className="mt-3 text-center text-[10.5px] leading-relaxed text-slate-400">
         Saldo rekening sudah disesuaikan. Semua data tetap tersimpan lokal dan
         tidak dikirim ke mana pun.
       </p>

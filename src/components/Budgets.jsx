@@ -43,16 +43,16 @@ export default function Budgets({ onOpenCategory, onOpenBudget, onNotify }) {
             <h1 className="mt-2 text-[28px] font-semibold leading-none tracking-[-0.045em] text-white">
               Budget<span className="text-glacier">.</span>
             </h1>
-            <p className="mt-2 text-[10px] font-medium capitalize text-slate-500">
+            <p className="mt-2 text-[11.5px] font-medium capitalize text-slate-400">
               {formatMonthYear()} · {budgetCategories.length} kategori
             </p>
           </div>
           <button
             type="button"
             onClick={() => (onOpenBudget ? onOpenBudget() : onNotify("Pengaturan budget akan segera hadir."))}
-            className="mt-1 flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.035] py-2 pl-3 pr-3.5 text-[9px] font-semibold text-slate-400 transition hover:bg-white/[0.06] hover:text-white active:scale-95"
+            className="mt-1 flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.035] py-2 pl-3 pr-3.5 text-[11px] font-semibold text-slate-300 transition hover:bg-white/[0.06] hover:text-white active:scale-95"
           >
-            <PencilLine size={12} strokeWidth={1.9} className="text-glacier" />
+            <PencilLine size={13} strokeWidth={1.9} className="text-glacier" />
             Atur
           </button>
         </div>
@@ -75,19 +75,19 @@ export default function Budgets({ onOpenCategory, onOpenBudget, onNotify }) {
 
           <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.075] bg-white/[0.045] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.13em] text-slate-400">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.075] bg-white/[0.045] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-300">
                 <Wallet size={11} strokeWidth={1.9} className="text-glacier" />
                 Total budget
               </span>
               <p className="mt-4 text-[24px] font-semibold leading-none tracking-[-0.045em] text-white tabular-nums">
                 {formatRupiah(totalRemaining)}
               </p>
-              <p className="mt-1.5 text-[9px] font-medium text-slate-400">
+              <p className="mt-1.5 text-[11px] font-medium text-slate-400">
                 tersisa dari {formatRupiah(totalBudget)}
               </p>
               <div className="mt-3 flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-mint shadow-[0_0_10px_rgba(103,228,184,.5)]" />
-                <p className="text-[8.5px] font-medium text-slate-500">
+                <p className="text-[10.5px] font-medium text-slate-400">
                   {formatRupiahCompact(totalSpent)} sudah terpakai
                 </p>
               </div>
@@ -101,11 +101,11 @@ export default function Budgets({ onOpenCategory, onOpenBudget, onNotify }) {
               gradientTo="#D2F2FF"
             >
               <div className="text-center">
-                <p className="text-[23px] font-semibold leading-none tracking-[-0.05em] text-white tabular-nums">
+                <p className="text-[22px] font-semibold leading-none tracking-[-0.05em] text-white tabular-nums">
                   {budgetPercent}
-                  <span className="text-[10px] font-medium text-slate-500">%</span>
+                  <span className="text-[11px] font-medium text-slate-400">%</span>
                 </p>
-                <p className="mt-1 text-[6.5px] font-semibold uppercase tracking-[0.15em] text-slate-500">
+                <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400">
                   terpakai
                 </p>
               </div>
@@ -114,18 +114,18 @@ export default function Budgets({ onOpenCategory, onOpenBudget, onNotify }) {
 
           <div className="relative mt-5 grid grid-cols-2 gap-3 border-t border-white/[0.07] pt-4">
             <div>
-              <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                 Rata-rata harian
               </p>
-              <p className="mt-1 text-[12px] font-semibold text-slate-200 tabular-nums">
+              <p className="mt-1 text-[13px] font-semibold text-slate-200 tabular-nums">
                 {formatRupiah(dailyAverage)}
               </p>
             </div>
             <div className="border-l border-white/[0.07] pl-3">
-              <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                 Sisa / hari
               </p>
-              <p className="mt-1 text-[12px] font-semibold text-slate-200 tabular-nums">
+              <p className="mt-1 text-[13px] font-semibold text-slate-200 tabular-nums">
                 {formatRupiah(remainingPerDay)}
               </p>
             </div>
@@ -136,14 +136,14 @@ export default function Budgets({ onOpenCategory, onOpenBudget, onNotify }) {
       <section data-fold="half" className="mt-7 px-5">
         <div className="flex items-end justify-between">
           <div>
-            <p className="text-[13px] font-semibold tracking-[-0.02em] text-slate-100">
+            <p className="text-[14px] font-semibold tracking-[-0.02em] text-slate-100">
               Kategori budget
             </p>
-            <p className="mt-0.5 text-[9.5px] font-medium text-slate-600">
+            <p className="mt-0.5 text-[11px] font-medium text-slate-400">
               Ketuk kategori untuk melihat transaksinya
             </p>
           </div>
-          <span className="rounded-full border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.1em] text-slate-500">
+          <span className="rounded-full border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
             {daysLeft} hari lagi
           </span>
         </div>
@@ -169,23 +169,23 @@ export default function Budgets({ onOpenCategory, onOpenBudget, onNotify }) {
                     <CategoryIcon category={budget.category} size={15} />
                   </span>
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[8.5px] font-semibold tabular-nums ${
+                    className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold tabular-nums ${
                       isTight
                         ? "bg-[#FFCE8F]/10 text-[#FFCE8F]"
-                        : "bg-white/[0.045] text-slate-400"
+                        : "bg-white/[0.045] text-slate-300"
                     }`}
                   >
                     {budget.percent}%
                   </span>
                 </div>
 
-                <p className="mt-3 truncate text-[11px] font-medium text-slate-300">
+                <p className="mt-3 truncate text-[12px] font-medium text-slate-300">
                   {budget.label}
                 </p>
-                <p className="mt-1 text-[13.5px] font-semibold leading-none tracking-[-0.025em] text-white tabular-nums">
+                <p className="mt-1 text-[14px] font-semibold leading-none tracking-[-0.025em] text-white tabular-nums">
                   {formatRupiah(budget.spent)}
                 </p>
-                <p className="mt-1.5 text-[8.5px] font-medium text-slate-600">
+                <p className="mt-1.5 text-[10.5px] font-medium text-slate-400">
                   dari {formatRupiahCompact(budget.limit)}
                 </p>
 
@@ -202,8 +202,8 @@ export default function Budgets({ onOpenCategory, onOpenBudget, onNotify }) {
 
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <p
-                    className={`truncate text-[8.5px] font-medium ${
-                      isTight ? "text-[#FFCE8F]/80" : "text-slate-500"
+                    className={`truncate text-[10.5px] font-medium ${
+                      isTight ? "text-[#FFCE8F]/90" : "text-slate-400"
                     }`}
                   >
                     {budget.remaining >= 0
@@ -211,8 +211,8 @@ export default function Budgets({ onOpenCategory, onOpenBudget, onNotify }) {
                       : `Lewat ${formatRupiahCompact(Math.abs(budget.remaining))}`}
                   </p>
                   <ArrowUpRight
-                    size={11}
-                    className="shrink-0 text-slate-700 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-slate-400"
+                    size={12}
+                    className="shrink-0 text-slate-500 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-slate-300"
                   />
                 </div>
               </button>
@@ -233,12 +233,12 @@ export default function Budgets({ onOpenCategory, onOpenBudget, onNotify }) {
             </span>
             <div>
               <div className="flex items-center gap-1.5">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-100/60">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-sky-100/75">
                   Insight budget
                 </p>
-                <Sparkles size={10} className="text-glacier/60" />
+                <Sparkles size={11} className="text-glacier/70" />
               </div>
-              <p className="mt-1.5 text-[10px] leading-relaxed text-slate-300">
+              <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-300">
                 {daysLeft} hari lagi. Kamu bisa pakai sekitar{" "}
                 <span className="font-semibold text-glacier">
                   {formatRupiah(Math.round(totalRemaining / daysLeft))}

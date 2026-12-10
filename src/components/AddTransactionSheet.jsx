@@ -168,7 +168,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
   }
 
   return (
-    <div className="absolute inset-0 z-[90] flex flex-col justify-end">
+    <div className="sheet-layer absolute inset-0 z-[90] flex flex-col justify-end">
       <button
         type="button"
         aria-label="Tutup form transaksi"
@@ -180,27 +180,27 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
         role="dialog"
         aria-modal="true"
         aria-label="Catat transaksi baru"
-        className="sheet-up app-scroll relative max-h-[92%] overflow-y-auto overscroll-contain rounded-t-[34px] border-t border-white/[0.11] bg-[#080D16] pb-8 shadow-[0_-30px_80px_rgba(0,0,0,.6)]"
+        className="sheet-up sheet-panel app-scroll relative max-h-[92%] overflow-y-auto overscroll-contain rounded-t-[34px] border-t border-white/[0.11] bg-[#080D16] pb-8 shadow-[0_-30px_80px_rgba(0,0,0,.6)]"
       >
-        <div className="sticky top-0 z-20 flex justify-center bg-gradient-to-b from-[#080D16] via-[#080D16] to-transparent pb-2 pt-3">
+        <div className="sheet-grabber sticky top-0 z-20 flex justify-center bg-gradient-to-b from-[#080D16] via-[#080D16] to-transparent pb-2 pt-3">
           <span className="h-1 w-10 rounded-full bg-white/15" />
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Tutup"
-          className="absolute right-4 top-4 z-30 grid h-8 w-8 place-items-center rounded-full border border-white/[0.07] bg-white/[0.04] text-slate-400 transition hover:bg-white/[0.08] hover:text-white"
+          className="absolute right-4 top-4 z-30 grid h-9 w-9 place-items-center rounded-full border border-white/[0.07] bg-white/[0.04] text-slate-400 transition hover:bg-white/[0.08] hover:text-white"
         >
-          <X size={14} strokeWidth={2} />
+          <X size={15} strokeWidth={2} />
         </button>
 
         <form onSubmit={handleSubmit} className="px-5 pt-3">
-          <div className="flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full border border-mint/[0.14] bg-mint/[0.07] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-mint">
-              <ShieldCheck size={10} strokeWidth={2.1} />
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full border border-mint/[0.14] bg-mint/[0.07] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-mint">
+              <ShieldCheck size={11} strokeWidth={2.1} />
               Tersimpan lokal
             </span>
-            <span className="text-[8.5px] font-medium text-slate-600">
+            <span className="text-[10.5px] font-medium text-slate-400">
               tanpa koneksi bank
             </span>
           </div>
@@ -208,7 +208,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
           <h2 className="mt-3 text-[22px] font-semibold tracking-[-0.035em] text-white">
             Catat transaksi<span className="text-glacier">.</span>
           </h2>
-          <p className="mt-1 text-[9.5px] font-medium text-slate-500">
+          <p className="mt-1 text-[11px] font-medium text-slate-400">
             Data hanya masuk ke perangkat ini. Tidak ada PIN, OTP, atau nomor rekening.
           </p>
 
@@ -217,7 +217,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
               type="button"
               onClick={() => changeType("expense")}
               aria-pressed={type === "expense"}
-              className={`flex items-center justify-center gap-1.5 rounded-[13px] py-2.5 text-[10px] font-semibold transition ${
+              className={`flex items-center justify-center gap-1.5 rounded-[13px] py-2.5 text-[11px] font-semibold transition ${
                 type === "expense"
                   ? "bg-[#CFEDFF] text-[#07131F] shadow-[0_8px_22px_-12px_rgba(180,228,255,.9)]"
                   : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-200"
@@ -230,7 +230,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
               type="button"
               onClick={() => changeType("income")}
               aria-pressed={type === "income"}
-              className={`flex items-center justify-center gap-1.5 rounded-[13px] py-2.5 text-[10px] font-semibold transition ${
+              className={`flex items-center justify-center gap-1.5 rounded-[13px] py-2.5 text-[11px] font-semibold transition ${
                 type === "income"
                   ? "bg-mint text-[#04140F] shadow-[0_8px_22px_-12px_rgba(103,228,184,.9)]"
                   : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-200"
@@ -267,7 +267,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
                     setAmountDigits(String(value));
                     setError("");
                   }}
-                  className="rounded-full border border-white/[0.07] bg-white/[0.035] px-2.5 py-1 text-[8.5px] font-semibold text-slate-400 transition hover:border-sky-200/20 hover:text-white"
+                  className="rounded-full border border-white/[0.07] bg-white/[0.035] px-3 py-1.5 text-[10.5px] font-semibold text-slate-300 transition hover:border-sky-200/20 hover:text-white"
                 >
                   {formatRupiah(value)}
                 </button>
@@ -278,7 +278,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
           <div className="mt-3 rounded-[20px] border border-white/[0.07] bg-white/[0.025] px-3.5 py-3 focus-within:border-sky-200/25">
             <label
               htmlFor="tx-name"
-              className="flex items-center gap-1.5 text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500"
+              className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400"
             >
               <Tag size={11} strokeWidth={1.9} />
               Nama transaksi
@@ -293,7 +293,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
               }}
               maxLength={60}
               placeholder="Contoh: Kopi Kenangan"
-              className="mt-1.5 w-full bg-transparent text-[12.5px] font-medium text-white outline-none placeholder:text-slate-600"
+              className="mt-1.5 w-full bg-transparent text-[12.5px] font-medium text-white outline-none placeholder:text-slate-500"
             />
             {name.trim() && titleSuggestions.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -302,7 +302,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
                     key={suggestion}
                     type="button"
                     onClick={() => { setName(suggestion); setError(""); }}
-                    className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[8px] font-medium text-slate-400 transition hover:border-white/[0.16] hover:text-slate-200"
+                    className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] font-medium text-slate-300 transition hover:border-white/[0.16] hover:text-white"
                   >
                     {suggestion}
                   </button>
@@ -313,7 +313,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
 
           {recentTemplates.length > 0 && (
             <div className="mt-3">
-              <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                 Terakhir dipakai
               </p>
               <div className="mt-2 flex gap-2 overflow-x-auto pb-0.5">
@@ -324,8 +324,8 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
                     onClick={() => applyTemplate(tx)}
                     className="shrink-0 rounded-[14px] border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-left transition hover:border-sky-200/20 hover:bg-white/[0.05] active:scale-[0.98]"
                   >
-                    <p className="max-w-[120px] truncate text-[9.5px] font-medium text-slate-200">{tx.name}</p>
-                    <p className="mt-0.5 text-[8px] text-slate-500 tabular-nums">{formatRupiah(tx.amount)}</p>
+                    <p className="max-w-[120px] truncate text-[11px] font-medium text-slate-200">{tx.name}</p>
+                    <p className="mt-0.5 text-[10px] text-slate-400 tabular-nums">{formatRupiah(tx.amount)}</p>
                   </button>
                 ))}
               </div>
@@ -335,7 +335,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
           <div className="mt-3 rounded-[20px] border border-white/[0.07] bg-white/[0.025] px-3.5 py-3 focus-within:border-sky-200/25">
             <label
               htmlFor="tx-pos"
-              className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500"
+              className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400"
             >
               Pos / kategori
             </label>
@@ -351,7 +351,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
               list="tx-pos-options"
               autoComplete="off"
               placeholder="Contoh: biaya operasional"
-              className="mt-1.5 w-full bg-transparent text-[12.5px] font-medium text-white outline-none placeholder:text-slate-600"
+              className="mt-1.5 w-full bg-transparent text-[12.5px] font-medium text-white outline-none placeholder:text-slate-500"
             />
             <datalist id="tx-pos-options">
               {posOptions.map((option) => (
@@ -361,7 +361,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
           </div>
 
           <div className="mt-4">
-            <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
               Kategori
             </p>
             <div className="mt-2 grid grid-cols-3 gap-1.5">
@@ -374,7 +374,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
                     type="button"
                     onClick={() => setCategory(item)}
                     aria-pressed={active}
-                    className={`flex items-center gap-1.5 rounded-[14px] border px-2 py-2 text-left text-[9px] font-semibold transition ${
+                    className={`flex items-center gap-1.5 rounded-[14px] border px-2 py-2 text-left text-[10.5px] font-semibold transition ${
                       active
                         ? "border-sky-200/25 bg-white/[0.07] text-white"
                         : "border-white/[0.06] bg-white/[0.022] text-slate-400 hover:border-white/[0.12]"
@@ -394,7 +394,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
           </div>
 
           <div className="mt-4">
-            <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
               Sumber dana
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -406,13 +406,13 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
                     type="button"
                     onClick={() => setAccount(item.bank)}
                     aria-pressed={active}
-                    className={`flex items-center gap-1.5 rounded-full border px-3 py-2 text-[9px] font-semibold transition ${
+                    className={`flex items-center gap-1.5 rounded-full border px-3 py-2 text-[10.5px] font-semibold transition ${
                       active
                         ? "border-sky-200/25 bg-sky-300/[0.1] text-white"
                         : "border-white/[0.07] bg-white/[0.03] text-slate-400 hover:border-white/[0.12]"
                     }`}
                   >
-                    <Landmark size={11} strokeWidth={1.9} />
+                    <Landmark size={12} strokeWidth={1.9} />
                     {item.bank}
                   </button>
                 );
@@ -424,7 +424,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
             <div className="rounded-[18px] border border-white/[0.07] bg-white/[0.025] px-3 py-2.5 focus-within:border-sky-200/25">
               <label
                 htmlFor="tx-date"
-                className="flex items-center gap-1.5 text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500"
+                className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400"
               >
                 <CalendarDays size={11} strokeWidth={1.9} />
                 Tanggal
@@ -435,14 +435,14 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
                 value={dateValue}
                 max={toDateInputValue(new Date())}
                 onChange={(event) => setDateValue(event.target.value)}
-                className="mt-1 w-full bg-transparent text-[10px] font-medium text-slate-200 outline-none"
+                className="mt-1 w-full bg-transparent text-[11px] font-medium text-slate-200 outline-none"
               />
             </div>
 
             <div className="rounded-[18px] border border-white/[0.07] bg-white/[0.025] px-3 py-2.5 focus-within:border-sky-200/25">
               <label
                 htmlFor="tx-note"
-                className="flex items-center gap-1.5 text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500"
+                className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400"
               >
                 <StickyNote size={11} strokeWidth={1.9} />
                 Catatan
@@ -454,7 +454,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
                 onChange={(event) => setNote(event.target.value)}
                 maxLength={80}
                 placeholder="Opsional"
-                className="mt-1 w-full bg-transparent text-[10px] font-medium text-slate-200 outline-none placeholder:text-slate-600"
+                className="mt-1 w-full bg-transparent text-[11px] font-medium text-slate-200 outline-none placeholder:text-slate-500"
               />
             </div>
           </div>
@@ -462,7 +462,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
           {error && (
             <p
               role="alert"
-              className="mt-3 rounded-[14px] border border-[#FFCE8F]/20 bg-[#FFCE8F]/[0.07] px-3 py-2 text-[9px] font-medium text-[#FFD9A8]"
+              className="mt-3 rounded-[14px] border border-[#FFCE8F]/20 bg-[#FFCE8F]/[0.07] px-3 py-2 text-[10.5px] font-medium text-[#FFD9A8]"
             >
               {error}
             </p>
@@ -472,20 +472,20 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
             <button
               type="button"
               onClick={onClose}
-              className="rounded-[16px] border border-white/[0.08] bg-white/[0.035] px-4 py-3.5 text-[9.5px] font-semibold text-slate-300 transition hover:bg-white/[0.06] active:scale-[0.98]"
+              className="rounded-[16px] border border-white/[0.08] bg-white/[0.035] px-4 py-3.5 text-[11px] font-semibold text-slate-300 transition hover:bg-white/[0.06] active:scale-[0.98]"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={!isValid}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-[16px] py-3.5 text-[9.5px] font-bold transition active:scale-[0.98] ${
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-[16px] py-3.5 text-[11px] font-bold transition active:scale-[0.98] ${
                 isValid
                   ? "bg-[#CFEDFF] text-[#07131F] shadow-[0_14px_30px_-14px_rgba(180,228,255,.8)] hover:bg-[#E2F6FF]"
-                  : "cursor-not-allowed bg-white/[0.05] text-slate-600"
+                  : "cursor-not-allowed bg-white/[0.05] text-slate-500"
               }`}
             >
-              <Check size={13} strokeWidth={2.6} />
+              <Check size={14} strokeWidth={2.6} />
               Simpan transaksi
             </button>
           </div>

@@ -174,8 +174,8 @@ export default function WalletCardSheet({ open, onClose, onNotify }) {
       title="Kartu sumber dana"
       subtitle="Tambah, ubah, atau hapus kartu dompet. Data kartu hanya disimpan di perangkat ini."
       badge={
-        <span className="inline-flex items-center gap-1 rounded-full border border-sky-200/15 bg-sky-300/[0.08] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-glacier">
-          <CreditCard size={10} strokeWidth={2} /> {accounts.length} kartu
+        <span className="inline-flex items-center gap-1 rounded-full border border-sky-200/15 bg-sky-300/[0.08] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-glacier">
+          <CreditCard size={11} strokeWidth={2} /> {accounts.length} kartu
         </span>
       }
     >
@@ -188,18 +188,18 @@ export default function WalletCardSheet({ open, onClose, onNotify }) {
             >
               <div className="flex items-center gap-3">
                 <span
-                  className="h-11 w-16 shrink-0 rounded-[10px] border border-white/20"
+                  className="bank-card h-11 w-16 shrink-0 rounded-[10px] border border-white/20"
                   style={themePreview(account.theme ?? "midnight")}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[11px] font-semibold text-white">
+                  <p className="truncate text-[12px] font-semibold text-white">
                     {account.bank}
                   </p>
-                  <p className="mt-0.5 truncate text-[8px] font-medium text-slate-500">
+                  <p className="mt-0.5 truncate text-[10px] font-medium text-slate-400">
                     {account.cardType || "Debit"} · {account.network} ·{" "}
                     {usage[account.id] ?? 0} transaksi
                   </p>
-                  <p className="mt-1 text-[10px] font-semibold text-slate-200 tabular-nums">
+                  <p className="mt-1 text-[11px] font-semibold text-slate-200 tabular-nums">
                     {formatRupiah(account.balance)}
                   </p>
                 </div>
@@ -233,10 +233,10 @@ export default function WalletCardSheet({ open, onClose, onNotify }) {
 
       {pendingDelete && (
         <section className="mt-4 rounded-[20px] border border-[#FFCE8F]/20 bg-[#FFCE8F]/[0.05] p-3.5">
-          <p className="text-[10px] font-semibold text-[#FFD9A8]">
+          <p className="text-[11.5px] font-semibold text-[#FFD9A8]">
             Hapus kartu ini?
           </p>
-          <p className="mt-1 text-[8.5px] leading-relaxed text-slate-400">
+          <p className="mt-1 text-[10.5px] leading-relaxed text-slate-400">
             Saldo dan transaksi akan dipindahkan ke kartu pilihan agar catatan
             tetap seimbang.
           </p>
@@ -247,7 +247,7 @@ export default function WalletCardSheet({ open, onClose, onNotify }) {
                   key={account.id}
                   type="button"
                   onClick={() => setTargetId(account.id)}
-                  className={`rounded-full border px-3 py-2 text-[9px] font-semibold transition ${
+                  className={`rounded-full border px-3 py-2 text-[10.5px] font-semibold transition ${
                     targetId === account.id
                       ? "border-sky-200/25 bg-sky-300/[0.1] text-white"
                       : "border-white/[0.07] bg-white/[0.03] text-slate-400"
@@ -258,7 +258,7 @@ export default function WalletCardSheet({ open, onClose, onNotify }) {
               ))}
             </div>
           ) : (
-            <p className="mt-2 text-[8.5px] text-slate-400">
+            <p className="mt-2 text-[10.5px] text-slate-400">
               Kartu “Tanpa kartu” akan dibuat otomatis sebagai pengganti.
             </p>
           )}
@@ -266,14 +266,14 @@ export default function WalletCardSheet({ open, onClose, onNotify }) {
             <button
               type="button"
               onClick={() => setPendingDelete(null)}
-              className="flex-1 rounded-[14px] border border-white/[0.08] bg-white/[0.035] py-2.5 text-[9px] font-semibold text-slate-300"
+              className="flex-1 rounded-[14px] border border-white/[0.08] bg-white/[0.035] py-2.5 text-[11px] font-semibold text-slate-300"
             >
               Batal
             </button>
             <button
               type="button"
               onClick={handleDelete}
-              className="flex-1 rounded-[14px] border border-[#FF9C9C]/25 bg-[#FF9C9C]/10 py-2.5 text-[9px] font-semibold text-[#FFC2C2]"
+              className="flex-1 rounded-[14px] border border-[#FF9C9C]/25 bg-[#FF9C9C]/10 py-2.5 text-[11px] font-semibold text-[#FFC2C2]"
             >
               Ya, hapus
             </button>
@@ -283,16 +283,16 @@ export default function WalletCardSheet({ open, onClose, onNotify }) {
 
       <form onSubmit={handleSubmit} className="mt-5">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-[12px] font-semibold text-white">
+          <h3 className="text-[13px] font-semibold text-white">
             {editing ? `Ubah ${editing.bank}` : "Tambah kartu baru"}
           </h3>
           {editing && (
             <button
               type="button"
               onClick={resetForm}
-              className="flex items-center gap-1 text-[9px] font-semibold text-glacier/75 transition hover:text-glacier"
+              className="flex items-center gap-1 text-[10.5px] font-semibold text-glacier/85 transition hover:text-glacier"
             >
-              <Plus size={11} /> Kartu baru
+              <Plus size={12} /> Kartu baru
             </button>
           )}
         </div>
@@ -311,7 +311,7 @@ export default function WalletCardSheet({ open, onClose, onNotify }) {
             id="wallet-kind"
             label="Keterangan kartu"
             className="col-span-2"
-            hint="Contoh: Tahungan Utama, Dana Darurat, Dompet Harian."
+            hint="Contoh: Tabungan Utama, Dana Darurat, Dompet Harian."
           >
             <TextInput
               id="wallet-kind"
@@ -380,7 +380,7 @@ export default function WalletCardSheet({ open, onClose, onNotify }) {
         </div>
 
         <div className="mt-4">
-          <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
             Tampilan kartu
           </p>
           <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -399,10 +399,10 @@ export default function WalletCardSheet({ open, onClose, onNotify }) {
                   }`}
                 >
                   <span
-                    className="block h-7 w-full rounded-[8px] border border-white/15"
+                    className="bank-card block h-7 w-full rounded-[8px] border border-white/15"
                     style={themePreview(key)}
                   />
-                  <span className="mt-1 block truncate text-[7.5px] font-semibold text-slate-400">
+                  <span className="mt-1 block truncate text-[10px] font-semibold text-slate-300">
                     {theme.label}
                   </span>
                 </button>

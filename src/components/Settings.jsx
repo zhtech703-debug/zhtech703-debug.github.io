@@ -97,11 +97,11 @@ export default function Settings({
             <h1 className="mt-2 text-[28px] font-semibold leading-none tracking-[-0.045em] text-white">
               Atur<span className="text-glacier">.</span>
             </h1>
-            <p className="mt-2 text-[10px] font-medium text-slate-500">
+            <p className="mt-2 text-[11px] font-medium text-slate-400">
               Profil, budget, data, dan sinkronisasi.
             </p>
           </div>
-          <div className="mt-1 flex h-10 w-10 items-center justify-center overflow-hidden rounded-[14px] border border-white/20 bg-[linear-gradient(145deg,#cceaff,#5f9fd9_58%,#244260)] text-[13px] font-bold text-[#071523] shadow-[inset_0_1px_0_rgba(255,255,255,.5)]">
+          <div className="user-avatar mt-1 flex h-10 w-10 items-center justify-center overflow-hidden rounded-[14px] border border-white/20 bg-[linear-gradient(145deg,#cceaff,#5f9fd9_58%,#244260)] text-[13px] font-bold text-[#071523] shadow-[inset_0_1px_0_rgba(255,255,255,.5)]">
             {(settings.name || "Z").charAt(0).toUpperCase()}
           </div>
         </div>
@@ -118,14 +118,14 @@ export default function Settings({
             className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent"
           />
           <div className="relative flex items-center gap-3">
-            <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-[17px] border border-white/20 bg-[linear-gradient(145deg,#cceaff,#5f9fd9_58%,#244260)] text-[15px] font-bold text-[#071523]">
+            <div className="user-avatar grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-[17px] border border-white/20 bg-[linear-gradient(145deg,#cceaff,#5f9fd9_58%,#244260)] text-[15px] font-bold text-[#071523]">
               {(settings.name || "Z").charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-semibold text-white">
                 {settings.name}
               </p>
-              <p className="mt-0.5 text-[9px] font-medium text-slate-400">
+              <p className="mt-0.5 text-[10.5px] font-medium text-slate-400">
                 {debts.length} catatan hutang · {totalBalance >= 0 ? "saldo" : "minus"}{" "}
                 {formatRupiah(totalBalance)}
               </p>
@@ -133,7 +133,7 @@ export default function Settings({
             <button
               type="button"
               onClick={() => setProfileOpen(true)}
-              className="rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 text-[8.5px] font-semibold text-slate-300 transition hover:bg-white/[0.08]"
+              className="rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 text-[10.5px] font-semibold text-slate-300 transition hover:bg-white/[0.08]"
             >
               Edit profil
             </button>
@@ -141,26 +141,26 @@ export default function Settings({
 
           <div className="relative mt-4 grid grid-cols-3 gap-2 border-t border-white/[0.07] pt-4 text-center">
             <div>
-              <p className="text-[7px] font-semibold uppercase tracking-[0.13em] text-slate-600">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
                 Target pendapatan
               </p>
-              <p className="mt-1 text-[11px] font-semibold text-slate-200 tabular-nums">
+              <p className="mt-1 text-[11.5px] font-semibold text-slate-200 tabular-nums">
                 {formatRupiah(settings.incomeTarget)}
               </p>
             </div>
             <div>
-              <p className="text-[7px] font-semibold uppercase tracking-[0.13em] text-slate-600">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
                 Target tabungan
               </p>
-              <p className="mt-1 text-[11px] font-semibold text-slate-200 tabular-nums">
+              <p className="mt-1 text-[11.5px] font-semibold text-slate-200 tabular-nums">
                 {settings.savingsTargetPercent}%
               </p>
             </div>
             <div>
-              <p className="text-[7px] font-semibold uppercase tracking-[0.13em] text-slate-600">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
                 Dana darurat
               </p>
-              <p className="mt-1 text-[11px] font-semibold text-slate-200 tabular-nums">
+              <p className="mt-1 text-[11.5px] font-semibold text-slate-200 tabular-nums">
                 {settings.emergencyFundMonths} bulan
               </p>
             </div>
@@ -169,7 +169,7 @@ export default function Settings({
       </section>
 
       <section className="mt-5 px-5">
-        <p className="mb-2 text-[8px] font-semibold uppercase tracking-[0.16em] text-slate-600">
+        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
           Keuangan
         </p>
         <div className="space-y-2">
@@ -201,7 +201,7 @@ export default function Settings({
       </section>
 
       <section className="mt-5 px-5">
-        <p className="mb-2 text-[8px] font-semibold uppercase tracking-[0.16em] text-slate-600">
+        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
           Data & perangkat
         </p>
         <div className="space-y-2">
@@ -234,7 +234,7 @@ export default function Settings({
       </section>
 
       <section className="mt-5 px-5">
-        <p className="mb-2 text-[8px] font-semibold uppercase tracking-[0.16em] text-slate-600">
+        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
           Tampilan
         </p>
         <div className="space-y-2">
@@ -245,10 +245,10 @@ export default function Settings({
                   <LayoutDashboard size={16} strokeWidth={1.9} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[10.5px] font-semibold text-slate-200">
+                  <span className="block text-[12px] font-semibold text-slate-200">
                     Mode gelap / terang
                   </span>
-                  <span className="mt-0.5 block text-[8.5px] font-medium text-slate-500">
+                  <span className="mt-0.5 block text-[10.5px] font-medium text-slate-400">
                     {settings.theme === "light" ? "Terang" : "Gelap"}
                   </span>
                 </span>
@@ -263,7 +263,7 @@ export default function Settings({
                       onClick={() =>
                         updateSettings({ theme: mode })
                       }
-                      className={`rounded-full border px-3 py-1.5 text-[8.5px] font-semibold transition ${
+                      className={`rounded-full border px-3 py-1.5 text-[10.5px] font-semibold transition ${
                         active
                           ? "accent-submit border-transparent"
                           : "border-white/[0.07] bg-white/[0.03] text-slate-400 hover:text-white"
@@ -278,10 +278,10 @@ export default function Settings({
           </div>
 
           <div className="rounded-[20px] border border-white/[0.065] bg-[linear-gradient(160deg,rgba(255,255,255,.042),rgba(255,255,255,.015))] px-3.5 py-3">
-            <p className="text-[10.5px] font-semibold text-slate-200">
+            <p className="text-[12px] font-semibold text-slate-200">
               Warna aksen
             </p>
-            <p className="mt-0.5 text-[8.5px] font-medium text-slate-500">
+            <p className="mt-0.5 text-[10.5px] font-medium text-slate-400">
               Pilih warna dasar rekomendasi.
             </p>
             <div className="mt-3 grid grid-cols-3 gap-2">
@@ -307,7 +307,7 @@ export default function Settings({
                             : palette.color,
                       }}
                     />
-                    <span className="truncate text-[8px] font-semibold text-slate-300">
+                    <span className="truncate text-[10px] font-semibold text-slate-300">
                       {palette.label}
                     </span>
                   </button>
@@ -319,7 +319,7 @@ export default function Settings({
       </section>
 
       <section className="mt-5 px-5">
-        <p className="mb-2 text-[8px] font-semibold uppercase tracking-[0.16em] text-slate-600">
+        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
           Tentang aplikasi
         </p>
         <div className="space-y-2">
@@ -367,13 +367,13 @@ export default function Settings({
               className="h-12 w-12 shrink-0 rounded-[14px] border border-white/10 object-cover shadow-[0_8px_24px_-8px_rgba(0,0,0,.7)]"
             />
             <div className="min-w-0">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#D9A84E]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D9A84E]">
                 Developer
               </p>
-              <p className="mt-0.5 text-[12px] font-semibold text-white">
+              <p className="mt-0.5 text-[12.5px] font-semibold text-white">
                 ZhStoreLsw Corp.
               </p>
-              <p className="mt-0.5 text-[8.5px] font-medium text-slate-400">
+              <p className="mt-0.5 text-[10.5px] font-medium text-slate-400">
                 Aplikasi dikembangkan untuk pengelolaan kas pribadi yang aman dan
                 sederhana.
               </p>
@@ -420,14 +420,14 @@ function MenuRow({ icon: Icon, title, description, onClick, disabled }) {
         <Icon size={16} strokeWidth={1.9} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[10.5px] font-semibold text-slate-200">
+        <span className="block text-[12px] font-semibold text-slate-200">
           {title}
         </span>
-        <span className="mt-0.5 block text-[8.5px] font-medium text-slate-500">
+        <span className="mt-0.5 block text-[10.5px] font-medium text-slate-400">
           {description}
         </span>
       </span>
-      <span className="text-slate-600">›</span>
+      <span className="text-slate-400">›</span>
     </button>
   );
 }
@@ -454,8 +454,8 @@ function ProfileSheet({
       title="Profil keuangan"
       subtitle="Atur nama dan target agar saran keuangan lebih relevan."
       badge={
-        <span className="inline-flex items-center gap-1 rounded-full border border-sky-200/15 bg-sky-300/[0.08] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-glacier">
-          <User size={10} strokeWidth={2.1} />
+        <span className="inline-flex items-center gap-1 rounded-full border border-sky-200/15 bg-sky-300/[0.08] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-glacier">
+          <User size={11} strokeWidth={2.1} />
           Profil
         </span>
       }

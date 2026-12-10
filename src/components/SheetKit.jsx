@@ -67,9 +67,9 @@ export function SheetShell({
           type="button"
           onClick={onClose}
           aria-label="Tutup"
-          className="absolute right-4 top-4 z-30 grid h-8 w-8 place-items-center rounded-full border border-white/[0.07] bg-white/[0.04] text-slate-400 transition hover:bg-white/[0.08] hover:text-white"
+          className="absolute right-4 top-4 z-30 grid h-9 w-9 place-items-center rounded-full border border-white/[0.07] bg-white/[0.04] text-slate-400 transition hover:bg-white/[0.08] hover:text-white"
         >
-          <X size={14} strokeWidth={2} />
+          <X size={15} strokeWidth={2} />
         </button>
 
         <div className="px-5 pt-2">
@@ -81,7 +81,7 @@ export function SheetShell({
             </h2>
           )}
           {subtitle && (
-            <p className="mt-1 text-[9.5px] font-medium leading-relaxed text-slate-500">
+            <p className="mt-1 text-[11px] font-medium leading-relaxed text-slate-400">
               {subtitle}
             </p>
           )}
@@ -107,14 +107,14 @@ export function FormField({
     >
       <label
         htmlFor={id}
-        className="flex items-center gap-1.5 text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500"
+        className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400"
       >
         {Icon && <Icon size={11} strokeWidth={1.9} />}
         {label}
       </label>
       {children}
       {hint && (
-        <p className="mt-1 text-[8px] leading-relaxed text-slate-600">{hint}</p>
+        <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-400">{hint}</p>
       )}
     </div>
   );
@@ -168,7 +168,7 @@ export function AmountField({
               key={quick.value ?? quick}
               type="button"
               onClick={() => onChange(String(quick.value ?? quick))}
-              className="rounded-full border border-white/[0.07] bg-white/[0.035] px-2.5 py-1 text-[8.5px] font-semibold text-slate-400 transition hover:border-sky-200/20 hover:text-white"
+              className="rounded-full border border-white/[0.07] bg-white/[0.035] px-3 py-1.5 text-[10.5px] font-semibold text-slate-300 transition hover:border-sky-200/20 hover:text-white"
             >
               {quick.label ?? new Intl.NumberFormat("id-ID").format(quick)}
             </button>
@@ -183,7 +183,7 @@ export function PillGroup({ options, value, onChange, label }) {
   return (
     <div>
       {label && (
-        <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
           {label}
         </p>
       )}
@@ -196,7 +196,7 @@ export function PillGroup({ options, value, onChange, label }) {
               type="button"
               onClick={() => onChange(option.id)}
               aria-pressed={active}
-              className={`rounded-full border px-3 py-2 text-[9px] font-semibold transition active:scale-[0.97] ${
+              className={`rounded-full border px-3 py-2 text-[10.5px] font-semibold transition active:scale-[0.97] ${
                 active
                   ? "border-sky-200/25 bg-sky-300/[0.1] text-white"
                   : "border-white/[0.07] bg-white/[0.03] text-slate-400 hover:border-white/[0.12]"
@@ -215,9 +215,9 @@ export function Toggle({ checked, onChange, label, description }) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-[14px] border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
       <div className="min-w-0">
-        <p className="text-[9.5px] font-medium text-slate-300">{label}</p>
+        <p className="text-[11px] font-medium text-slate-200">{label}</p>
         {description && (
-          <p className="mt-0.5 text-[8px] leading-relaxed text-slate-600">
+          <p className="mt-0.5 text-[10px] leading-relaxed text-slate-400">
             {description}
           </p>
         )}
@@ -257,13 +257,13 @@ export function SubmitButton({ children, disabled, onClick, type = "submit", ton
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`flex flex-1 items-center justify-center gap-1.5 rounded-[16px] py-3.5 text-[9.5px] font-bold transition active:scale-[0.98] ${
+      className={`flex flex-1 items-center justify-center gap-1.5 rounded-[16px] py-3.5 text-[11px] font-bold transition active:scale-[0.98] ${
         disabled
-          ? "cursor-not-allowed bg-white/[0.05] text-slate-600"
+          ? "cursor-not-allowed bg-white/[0.05] text-slate-500"
           : palette
       }`}
     >
-      <Check size={13} strokeWidth={2.6} />
+      <Check size={14} strokeWidth={2.6} />
       {children}
     </button>
   );
@@ -274,7 +274,7 @@ export function CancelButton({ children = "Batal", onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="rounded-[16px] border border-white/[0.08] bg-white/[0.035] px-4 py-3.5 text-[9.5px] font-semibold text-slate-300 transition hover:bg-white/[0.06] active:scale-[0.98]"
+      className="rounded-[16px] border border-white/[0.08] bg-white/[0.035] px-4 py-3.5 text-[11px] font-semibold text-slate-300 transition hover:bg-white/[0.06] active:scale-[0.98]"
     >
       {children}
     </button>
@@ -286,7 +286,7 @@ export function ErrorNote({ children }) {
   return (
     <p
       role="alert"
-      className="mt-3 rounded-[14px] border border-[#FFCE8F]/20 bg-[#FFCE8F]/[0.07] px-3 py-2 text-[8.5px] font-medium leading-relaxed text-[#FFD9A8]"
+      className="mt-3 rounded-[14px] border border-[#FFCE8F]/20 bg-[#FFCE8F]/[0.07] px-3 py-2 text-[10.5px] font-medium leading-relaxed text-[#FFD9A8]"
     >
       {children}
     </p>
@@ -299,10 +299,10 @@ export function InfoNote({ children, tone = "neutral" }) {
       ? "border-mint/[0.15] bg-mint/[0.06] text-mint"
       : tone === "warning"
         ? "border-[#FFCE8F]/20 bg-[#FFCE8F]/[0.06] text-[#FFD9A8]"
-        : "border-white/[0.06] bg-white/[0.02] text-slate-500";
+        : "border-white/[0.06] bg-white/[0.02] text-slate-400";
   return (
     <p
-      className={`mt-3 rounded-[14px] border px-3 py-2 text-[8.5px] font-medium leading-relaxed ${palette}`}
+      className={`mt-3 rounded-[14px] border px-3 py-2 text-[10.5px] font-medium leading-relaxed ${palette}`}
     >
       {children}
     </p>
@@ -312,7 +312,7 @@ export function InfoNote({ children, tone = "neutral" }) {
 export function AccountPicker({ accounts, value, onChange }) {
   return (
     <div>
-      <p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
         Rekening kas
       </p>
       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -324,7 +324,7 @@ export function AccountPicker({ accounts, value, onChange }) {
               type="button"
               onClick={() => onChange(account.bank)}
               aria-pressed={active}
-              className={`rounded-full border px-3 py-2 text-[9px] font-semibold transition ${
+              className={`rounded-full border px-3 py-2 text-[10.5px] font-semibold transition ${
                 active
                   ? "border-sky-200/25 bg-sky-300/[0.1] text-white"
                   : "border-white/[0.07] bg-white/[0.03] text-slate-400 hover:border-white/[0.12]"
