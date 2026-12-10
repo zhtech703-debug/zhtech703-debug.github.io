@@ -12,7 +12,7 @@ import { useFinance } from "../lib/store";
 import { createExport, EXPORT_VARIANTS } from "../lib/reports";
 import { formatRupiah } from "../lib/format";
 import { downloadBytes, officeFileName, shareBytes } from "../lib/backup";
-import { SheetShell, PillGroup, CancelButton, ErrorNote, InfoNote } from "./SheetKit";
+import { SheetShell, PillGroup, CancelButton, ErrorNote, InfoNote, toDateInputValue, parseDateInput } from "./SheetKit";
 
 const FORMATS = [
   { id: "excel", label: "Excel (.xlsx)" },
@@ -24,6 +24,7 @@ const RANGES = [
   { id: "month", label: "Bulan ini" },
   { id: "30d", label: "30 hari" },
   { id: "all", label: "Semua data" },
+  { id: "custom", label: "Khusus" },
 ];
 
 export default function ExportSheet({ open, onClose, onNotify }) {
@@ -31,15 +32,23 @@ export default function ExportSheet({ open, onClose, onNotify }) {
   const [format, setFormat] = useState("excel");
   const [variant, setVariant] = useState("mutation");
   const [range, setRange] = useState("month");
+  const [customStart, setCustomStart] = useState(() => {
+    const now = new Date();
+    return toDateInputValue(new Date(now.getFullYear(), now.getMonth(), 1));
+  });
+  const [customEnd, setCustomEnd] = useState(() => toDateInputValue(new Date()));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
 
   useEffect(() => {
     if (!open) return;
+    const now = new Date();
     setFormat("excel");
     setVariant("mutation");
     setRange("month");
+    setCustomStart(toDateInputValue(new Date(now.getFullYear(), now.getMonth(), 1)));
+    setCustomEnd(toDateInputValue(now));
     setBusy(false);
     setError("");
     setResult(null);
@@ -49,13 +58,29 @@ export default function ExportSheet({ open, onClose, onNotify }) {
 
   async function handleGenerate() {
     setError("");
+
+    let rangeArg = range;
+    if (range === "custom") {
+      const start = parseDateInput(customStart);
+      const end = parseDateInput(customEnd);
+      if (!start || !end) {
+        setError("Tanggal mulai dan selesai wajib diisi.");
+        return;
+      }
+      if (start > end) {
+        setError("Tanggal mulai tidak boleh lewat dari tanggal selesai.");
+        return;
+      }
+      rangeArg = { start, end, label: `${customStart} - ${customEnd}` };
+    }
+
     setBusy(true);
     try {
       const exportResult = await createExport({
         format,
         variant,
         data: finance,
-        range,
+        range: rangeArg,
       });
       const shared = await shareBytes({
         fileName: exportResult.fileName,
@@ -162,14 +187,36 @@ export default function ExportSheet({ open, onClose, onNotify }) {
         </div>
       </div>
 
-      {variant === "mutation" && (
+      {(variant === "mutation" || variant === "rekap") && (
         <div className="mt-4">
           <PillGroup
-            label="Periode mutasi"
+            label={variant === "rekap" ? "Periode rekap" : "Periode mutasi"}
             options={RANGES.map((item) => ({ id: item.id, label: item.label }))}
             value={range}
             onChange={setRange}
           />
+          {range === "custom" && (
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <label className="block">
+                <span className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">Mulai</span>
+                <input
+                  type="date"
+                  value={customStart}
+                  onChange={(event) => setCustomStart(event.target.value)}
+                  className="mt-1.5 w-full rounded-[14px] border border-white/[0.08] bg-[#0B1322] px-3 py-2.5 text-[10px] font-medium text-slate-200 outline-none transition focus:border-sky-200/30"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-500">Sampai</span>
+                <input
+                  type="date"
+                  value={customEnd}
+                  onChange={(event) => setCustomEnd(event.target.value)}
+                  className="mt-1.5 w-full rounded-[14px] border border-white/[0.08] bg-[#0B1322] px-3 py-2.5 text-[10px] font-medium text-slate-200 outline-none transition focus:border-sky-200/30"
+                />
+              </label>
+            </div>
+          )}
         </div>
       )}
 
@@ -179,7 +226,9 @@ export default function ExportSheet({ open, onClose, onNotify }) {
           ? "Semua transaksi pada periode terpilih, plus ringkasan dan kategori."
           : variant === "monthly"
             ? "Arus kas 6 bulan, budget, hutang, dan saran keuangan."
-            : "Posisi piutang/hutang dan riwayat pelunasan."}
+            : variant === "rekap"
+              ? "Tabel 6 kolom (tanggal, judul, kategori, pemasukan, pengeluaran, keterangan) sesuai rentang."
+              : "Posisi piutang/hutang dan riwayat pelunasan."}
       </InfoNote>
 
       {result && (

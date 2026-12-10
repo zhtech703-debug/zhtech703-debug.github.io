@@ -17,6 +17,7 @@ import DetailSheet from "./components/DetailSheet";
 import ExportSheet from "./components/ExportSheet";
 import ImportCsvSheet from "./components/ImportCsvSheet";
 import ImportRekapSheet from "./components/ImportRekapSheet";
+import RekapKasSheet from "./components/RekapKasSheet";
 import Overview from "./components/Overview";
 import Recap from "./components/Recap";
 import Settings from "./components/Settings";
@@ -38,6 +39,7 @@ export default function App() {
   const [addSheet, setAddSheet] = useState({ open: false, type: "expense" });
   const [importOpen, setImportOpen] = useState(false);
   const [rekapImportOpen, setRekapImportOpen] = useState(false);
+  const [rekapOpen, setRekapOpen] = useState(false);
   const [dataOpen, setDataOpen] = useState(false);
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -282,7 +284,11 @@ export default function App() {
                 />
               )}
               {activeTab === "recap" && (
-                <Recap onOpenExport={openExportSheet} onNotify={notify} />
+                <Recap
+                  onOpenExport={openExportSheet}
+                  onOpenRekap={() => setRekapOpen(true)}
+                  onNotify={notify}
+                />
               )}
               {activeTab === "debts" && <Debts onNotify={notify} />}
               {activeTab === "budgets" && (
@@ -354,6 +360,11 @@ export default function App() {
           <ImportRekapSheet
             open={rekapImportOpen}
             onClose={() => setRekapImportOpen(false)}
+          />
+          <RekapKasSheet
+            open={rekapOpen}
+            onClose={() => setRekapOpen(false)}
+            onNotify={notify}
           />
           <DataSheet open={dataOpen} onClose={() => setDataOpen(false)} />
           <BudgetSheet

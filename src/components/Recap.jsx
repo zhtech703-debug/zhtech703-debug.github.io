@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+﻿import { useMemo, useState } from "react";
 import {
   ArrowUpRight,
   CalendarDays,
   Download,
+  FileSpreadsheet,
   PieChart,
   Sparkles,
   TrendingDown,
@@ -29,7 +30,7 @@ const PERIODS = [
   { id: "6m", label: "6 bulan" },
 ];
 
-export default function Recap({ onOpenExport, onNotify }) {
+export default function Recap({ onOpenExport, onOpenRekap, onNotify }) {
   const { monthlySeries, transactions } = useFinance();
   const [period, setPeriod] = useState("30d");
   const resolved = useMemo(() => resolvePeriod(period), [period]);
@@ -127,6 +128,23 @@ export default function Recap({ onOpenExport, onNotify }) {
             );
           })}
         </div>
+
+        <button
+          type="button"
+          onClick={onOpenRekap}
+          className="mt-3 flex w-full items-center gap-3 rounded-[20px] border border-white/[0.07] bg-white/[0.025] px-4 py-3.5 text-left transition hover:border-sky-200/15 hover:bg-white/[0.04] active:scale-[0.99]"
+        >
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-sky-300/[0.08] text-glacier">
+            <FileSpreadsheet size={16} strokeWidth={1.9} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[10.5px] font-semibold text-slate-200">Rekap Kas</span>
+            <span className="mt-0.5 block text-[8.5px] font-medium text-slate-500">
+              Tabel tanggal, judul, kategori, pemasukan, pengeluaran, keterangan.
+            </span>
+          </span>
+          <span className="text-[9px] font-semibold text-glacier">Buka</span>
+        </button>
       </header>
 
       <section data-fold="full" className="mt-5 px-5">
@@ -250,7 +268,7 @@ export default function Recap({ onOpenExport, onNotify }) {
                 Arus kas kumulatif
               </p>
               <p className="mt-1 text-[9px] font-medium text-slate-600">
-                {resolved.label} · {daily.length} titik data
+                {resolved.label} Â· {daily.length} titik data
               </p>
             </div>
             <span className="rounded-full border border-white/[0.07] bg-white/[0.03] px-2 py-1 text-[8px] font-semibold text-slate-400">
@@ -298,7 +316,7 @@ export default function Recap({ onOpenExport, onNotify }) {
               Pengeluaran per kategori
             </p>
             <p className="mt-0.5 text-[9.5px] font-medium text-slate-600">
-              {categories.length} kategori · {resolved.label}
+              {categories.length} kategori Â· {resolved.label}
             </p>
           </div>
           <span className="rounded-full border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.1em] text-slate-500">
@@ -427,3 +445,4 @@ export default function Recap({ onOpenExport, onNotify }) {
     </div>
   );
 }
+
