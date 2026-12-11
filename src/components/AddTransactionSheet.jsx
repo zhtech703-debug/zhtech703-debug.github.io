@@ -146,11 +146,11 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
     } catch (err) {
       console.warn("OCR gagal", err);
       setScanStatus("");
-      const msg = String(err?.message || '');
+      const msg = String(err?.message || '').trim();
       const hint = /network|fetch|download|load|failed to fetch/i.test(msg)
         ? 'Pastikan internet aktif untuk unduh engine OCR pertama kali.'
         : 'Coba foto lebih jelas/terang, atau isi manual.';
-      setError(`Gagal membaca foto struk. ${hint}`);
+      setError(msg ? `Gagal membaca foto struk. ${msg}` : `Gagal membaca foto struk. ${hint}`);
     } finally {
       setScanning(false);
     }
