@@ -27,6 +27,7 @@ import Transactions from "./components/Transactions";
 import { useFinance } from "./lib/store";
 import { accentPalettes } from "./data";
 import { formatRupiah } from "./lib/format";
+import { DEBT_DIRECTIONS } from "./lib/debts";
 
 export default function App() {
   const { deleteTransaction, settings } = useFinance();
@@ -232,6 +233,14 @@ export default function App() {
     );
   }
 
+  function handleDebtSaved(debt) {
+    closeAddSheet();
+    const meta = DEBT_DIRECTIONS[debt.direction];
+    notify(
+      `${meta.label} ${debt.counterparty} ${formatRupiah(debt.amount)} dicatat · saldo disesuaikan.`,
+    );
+  }
+
   function handleDeleteTransaction(id) {
     const transaction = selectedTransaction;
     deleteTransaction(id);
@@ -392,6 +401,7 @@ export default function App() {
             initialType={addSheet.type}
             onClose={closeAddSheet}
             onSaved={handleTransactionSaved}
+            onDebtSaved={handleDebtSaved}
           />
           <ImportCsvSheet
             open={importOpen}

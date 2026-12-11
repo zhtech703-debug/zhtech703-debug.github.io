@@ -5,6 +5,7 @@ import {
   CalendarDays,
   Camera,
   Check,
+  HandCoins,
   Landmark,
   Loader2,
   ShieldCheck,
@@ -15,6 +16,8 @@ import {
 import { useFinance } from "../lib/store";
 import { categoryMeta } from "../data";
 import { formatRupiah } from "../lib/format";
+import { DEBT_DIRECTIONS } from "../lib/debts";
+import { detectDebtKeyword } from "../lib/debtKeywords";
 import { missingTransactionFields } from "../lib/transactionForm";
 import CategoryIcon from "./CategoryIcon";
 
@@ -44,8 +47,8 @@ function formatDigits(digits) {
   return new Intl.NumberFormat("id-ID").format(Number(digits));
 }
 
-export default function AddTransactionSheet({ open, initialType = "expense", onClose, onSaved }) {
-  const { accounts, transactions, addTransaction } = useFinance();
+export default function AddTransactionSheet({ open, initialType = "expense", onClose, onSaved, onDebtSaved }) {
+  const { accounts, transactions, addTransaction, addDebt } = useFinance();
   const [type, setType] = useState(initialType);
   const [amountDigits, setAmountDigits] = useState("");
   const [name, setName] = useState("");
@@ -57,6 +60,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
   const [error, setError] = useState("");
   const [scanStatus, setScanStatus] = useState("");
   const [scanning, setScanning] = useState(false);
+  const [debtRoute, setDebtRoute] = useState(null);
   const fileRef = useRef(null);
   const amountRef = useRef(null);
   const nameRef = useRef(null);
@@ -67,6 +71,11 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
   const missingFields = missingTransactionFields({ amount, name, account });
   const isValid = missingFields.length === 0;
   const missingHint = missingFields.map((field) => field.label).join(", ");
+  const debtSignal = useMemo(
+    () => detectDebtKeyword({ name, note, pos }),
+    [name, note, pos],
+  );
+  const debtMeta = DEBT_DIRECTIONS[debtRoute] ?? null;
 
   const posOptions = useMemo(
     () => [...new Set(transactions.map((item) => item.pos).filter(Boolean))].sort(),
@@ -121,6 +130,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
     setError("");
     setScanStatus("");
     setScanning(false);
+    setDebtRoute(null);
   }, [open, initialType, accounts]);
 
   useEffect(() => {
@@ -141,6 +151,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
     setScanning(true);
     setScanStatus("Membaca foto struk...");
     setError("");
+    setDebtRoute(null);
     try {
       const { recognizeReceipt } = await import("../lib/receiptOcr");
       const { parsed } = await recognizeReceipt(file, (msg) => setScanStatus(`Membaca foto struk... ${msg}`));
@@ -220,6 +231,26 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
 
     if (previewDate.getTime() > endOfToday().getTime()) {
       setError("Tanggal tidak boleh di masa depan. Periksa tanggal di HP kamu.");
+      return;
+    }
+
+    if (debtRoute === "receivable" || debtRoute === "payable") {
+      const debt = addDebt({
+        direction: debtRoute,
+        counterparty: name,
+        amount,
+        date: previewDate,
+        note,
+        recordCash: true,
+        account,
+      });
+
+      if (!debt) {
+        setError("Catatan hutang belum bisa disimpan. Cek kembali datanya.");
+        return;
+      }
+
+      onDebtSaved?.(debt);
       return;
     }
 
@@ -559,6 +590,106 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
               />
             </div>
           </div>
+
+          {debtSignal.matched && debtRoute === null && (
+            <div className="mt-3 rounded-[20px] border border-[#FFCE8F]/20 bg-[#FFCE8F]/[0.055] px-3.5 py-3">
+              <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FFD9A8]">
+                <HandCoins size={12} strokeWidth={2} />
+                Terdeteksi &ldquo;{debtSignal.matched}&rdquo;
+              </p>
+              <p className="mt-1.5 text-[11px] font-medium text-slate-300">
+                Catat sebagai apa?
+              </p>
+              <div className="mt-2.5 grid grid-cols-2 gap-2">
+                {["receivable", "payable"].map((direction) => {
+                  const meta = DEBT_DIRECTIONS[direction];
+                  const suggested = debtSignal.suggested === direction;
+                  return (
+                    <button
+                      key={direction}
+                      type="button"
+                      onClick={() => setDebtRoute(direction)}
+                      className="rounded-[14px] border border-white/[0.09] bg-white/[0.035] px-2.5 py-2 text-left transition hover:border-white/[0.16] hover:bg-white/[0.06] active:scale-[0.98]"
+                    >
+                      <span
+                        className="flex items-center gap-1 text-[11px] font-bold"
+                        style={{ color: meta.accent }}
+                      >
+                        {direction === "receivable" ? (
+                          <ArrowUpRight size={12} strokeWidth={2.2} />
+                        ) : (
+                          <ArrowDownLeft size={12} strokeWidth={2.2} />
+                        )}
+                        {meta.label}
+                      </span>
+                      <span className="mt-0.5 block text-[9.5px] font-medium text-slate-400">
+                        {direction === "receivable" ? "uang keluar" : "uang masuk"}
+                      </span>
+                      {suggested && (
+                        <span className="mt-1 inline-block rounded-full bg-white/[0.08] px-1.5 py-0.5 text-[8px] font-semibold text-white/70">
+                          Disarankan
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={() => setDebtRoute("dismissed")}
+                className="mt-2 w-full rounded-[12px] border border-white/[0.07] bg-white/[0.02] py-2 text-[10px] font-semibold text-slate-400 transition hover:bg-white/[0.05] hover:text-slate-200"
+              >
+                Simpan sebagai transaksi biasa
+              </button>
+            </div>
+          )}
+
+          {debtMeta && (
+            <div
+              className="mt-3 rounded-[18px] border px-3.5 py-3"
+              style={{ borderColor: `${debtMeta.accent}33`, background: debtMeta.soft }}
+            >
+              <div className="flex items-start gap-2.5">
+                <HandCoins
+                  size={16}
+                  strokeWidth={2}
+                  className="mt-0.5 shrink-0"
+                  style={{ color: debtMeta.accent }}
+                />
+                <div className="min-w-0 flex-1">
+                  <p
+                    className="text-[9.5px] font-semibold uppercase tracking-[0.12em]"
+                    style={{ color: debtMeta.accent }}
+                  >
+                    Akan dicatat sebagai {debtMeta.label}
+                  </p>
+                  <p className="mt-1 truncate text-[11.5px] font-semibold text-white">
+                    {name.trim() || "Nama belum diisi"}
+                    <span className="font-medium text-slate-400">
+                      {" · "}
+                      {amount > 0 ? formatRupiah(amount) : "Nominal belum diisi"}
+                    </span>
+                  </p>
+                </div>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setDebtRoute(null)}
+                  className="rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-1.5 text-[9.5px] font-semibold text-slate-300 transition hover:bg-white/[0.07] hover:text-white"
+                >
+                  Ubah arah
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDebtRoute("dismissed")}
+                  className="rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-1.5 text-[9.5px] font-semibold text-slate-300 transition hover:bg-white/[0.07] hover:text-white"
+                >
+                  Jadikan transaksi biasa
+                </button>
+              </div>
+            </div>
+          )}
 
           {error && (
             <p
