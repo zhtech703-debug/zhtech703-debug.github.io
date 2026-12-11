@@ -19,7 +19,6 @@ async function getWorker(onProgress, lang = 'ind+eng', coreName = 'tesseract-cor
       workerPath: `${root}tesseract/worker.min.js`,
       corePath: `${root}tesseract/${coreName}`,
       langPath: `${root}tesseract/lang-data`,
-      workerBlobURL: false,
       gzip: true,
       logger: (m) => {
         if (onProgress && m?.status) {
@@ -177,30 +176,50 @@ function parseAmount(text) {
 }
 
 function parseMerchant(text) {
-  const lines = String(text || '').split(/\r?\n/).map((l) => l.replace(/[^\p{L}\p{N}\s&.'\-]/gu, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const rawLines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lines = rawLines.map((l) => l.replace(/[^\p{L}\p{N}\s&.'\-]/gu, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
   const skip = /^(struk|receipt|nota|invoice|bon|kasir|cashier|no\.|telp|phone|alamat|jl\.|jalan|tanggal|date|waktu|time|npwp|www\.|http|terima kasih|thank|bukti|transfer|berhasil|sukses|bank|bsi|bca|bri|bni|mandiri|cimb|muamalat|permata|danamon|ocbc|btpn)/i;
-  // Prefer labeled recipient/name fields (bank transfer receipts).
   const labelRe = /^(nama\s*penerima|penerima|nama\s*tujuan|tujuan|ke|kepada|nama|merchant|toko|nama\s*toko)\s*[:\-]\s*(.+)$/i;
+  const labelOnlyRe = /^(nama\s*penerima|penerima|nama\s*tujuan|tujuan|ke|kepada|merchant|toko|nama\s*toko)$/i;
+  const labelStartRe = /^(nama\s*penerima|penerima|nama\s*tujuan|tujuan)\b/i;
+
+  // 1) "Label: value" on same line.
   for (const line of lines) {
     const m = line.match(labelRe);
     if (!m) continue;
     const val = m[2].trim();
     const letters = (val.match(/\p{L}/gu) || []).length;
-    if (letters >= 3 && val.length <= 60 && !/^\d+$/.test(val)) return val;
+    if (letters >= 3 && val.length <= 60 && !/^\d+$/.test(val) && !/bank|indonesia|rekening|nomor/i.test(val)) return val;
   }
-  // Fallback: line after a standalone label.
+
+  // 2) Label line then value line.
   for (let i = 0; i < lines.length - 1; i++) {
-    if (/^(nama\s*penerima|penerima|nama\s*tujuan|tujuan|ke|kepada|merchant|toko|nama\s*toko)$/i.test(lines[i])) {
+    if (labelOnlyRe.test(lines[i])) {
       const val = lines[i + 1].trim();
       const letters = (val.match(/\p{L}/gu) || []).length;
       if (letters >= 3 && val.length <= 60 && !/^\d+$/.test(val)) return val;
     }
   }
-  for (const line of lines.slice(0, 10)) {
+
+  // 3) BYOND/BSI style: value line then "Nama Penerima ..." label line.
+  for (let i = 0; i < lines.length - 1; i++) {
+    if (!labelStartRe.test(lines[i + 1])) continue;
+    const val = lines[i].trim();
+    if (val.length < 3 || val.length > 50) continue;
+    if (/^\d+[\/\-\.\s\d:+]*$/.test(val)) continue;
+    if (/^(nominal|total|jumlah|biaya|rp\b|no\.|rekening|bank|transfer|berhasil|sukses)/i.test(val)) continue;
+    const letters = (val.match(/\p{L}/gu) || []).length;
+    if (letters < 3) continue;
+    return val;
+  }
+
+  // 4) Fallback.
+  for (const line of lines.slice(0, 12)) {
     if (line.length < 3 || line.length > 40) continue;
     if (skip.test(line)) continue;
+    if (/\bby\s+(bsi|bca|bri|bni|mandiri|blu|jago)\b/i.test(line)) continue;
     if (/^\d+[\/\-\.\s\d:]*$/.test(line)) continue;
-    if (/^(total|jumlah|subtotal|tax|ppn|diskon|disc|change|kembali|nominal|saldo|no\.?\s*ref|referensi|berita|catatan)/i.test(line)) continue;
+    if (/^(total|jumlah|subtotal|tax|ppn|diskon|disc|change|kembali|nominal|saldo|no\.?\s*ref|referensi|berita|catatan|rekening|bank|nama\s*penerima|penerima)/i.test(line)) continue;
     const letters = (line.match(/\p{L}/gu) || []).length;
     if (letters < 3) continue;
     return line;
@@ -213,6 +232,11 @@ function parseNote(text) {
   for (const line of lines) {
     const m = line.match(/^(berita|catatan|keterangan|deskripsi|pesan)\s*[:\-]\s*(.+)$/i);
     if (m && m[2].trim().length >= 2) return m[2].trim().slice(0, 120);
+  }
+  // "Catatan pinjaman" (no colon)
+  for (const line of lines) {
+    const m = line.match(/^(berita|catatan|keterangan|deskripsi|pesan)\s+(.+)$/i);
+    if (m && m[2].trim().length >= 2 && !/^(transfer|penerima|tujuan|sumber)$/i.test(m[2].trim())) return m[2].trim().slice(0, 120);
   }
   for (let i = 0; i < lines.length - 1; i++) {
     if (/^(berita|catatan|keterangan|deskripsi|pesan)$/i.test(lines[i])) {
