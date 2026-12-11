@@ -14,10 +14,11 @@ async function getWorker(onProgress, lang = 'ind+eng', coreName = 'tesseract-cor
     const { createWorker } = await import('tesseract.js');
     onProgress?.(`Menyiapkan OCR (${lang})...`);
     const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+    const root = `${window.location.origin}${base}`;
     const worker = await createWorker(lang, 1, {
-      workerPath: `${base}tesseract/worker.min.js`,
-      corePath: `${base}tesseract/${coreName}`,
-      langPath: `${base}tesseract/lang-data`,
+      workerPath: `${root}tesseract/worker.min.js`,
+      corePath: `${root}tesseract/${coreName}`,
+      langPath: `${root}tesseract/lang-data`,
       workerBlobURL: false,
       gzip: true,
       logger: (m) => {
@@ -85,9 +86,9 @@ export async function recognizeReceipt(file, onProgress) {
   for (const coreName of cores) {
     for (const lang of ['ind+eng', 'eng']) {
       try {
-        const worker = await withTimeout(getWorker(onProgress, lang, coreName), 45000, 'OCR lama menyiapkan engine. Coba ulang.');
+        const worker = await withTimeout(getWorker(onProgress, lang, coreName), 30000, 'OCR lama menyiapkan engine. Coba ulang.');
         onProgress?.('Membaca teks struk...');
-        const { data } = await withTimeout(worker.recognize(input), 90000, 'OCR terlalu lama. Coba foto lebih jelas/terang.');
+        const { data } = await withTimeout(worker.recognize(input), 60000, 'OCR terlalu lama. Coba foto lebih jelas/terang.');
         const text = String(data?.text || '');
         const parsed = parseReceiptText(text);
         // if result is too empty, try next language
@@ -98,12 +99,17 @@ export async function recognizeReceipt(file, onProgress) {
         return { text, parsed };
       } catch (err) {
         lastErr = err;
-        // reset worker so next attempt can recreate
-        try { (await workerPromise)?.terminate?.(); } catch {}
+        // reset worker so next attempt can recreate (do NOT await a hanging workerPromise)
+        const pending = workerPromise;
         workerPromise = null;
         workerLang = '';
         workerCore = '';
+        if (pending) {
+          Promise.resolve(pending).then((w) => { try { w?.terminate?.(); } catch {} }).catch(() => {});
+        }
         console.warn('OCR attempt failed', { coreName, lang }, err);
+        // If engine init timed out, don't retry same core with another lang.
+        if (/menyiapkan engine|timeout/i.test(String(err?.message || ''))) break;
       }
     }
   }
