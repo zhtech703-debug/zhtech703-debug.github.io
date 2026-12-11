@@ -14,6 +14,21 @@ export function formatRupiah(value) {
   return rupiahFormatter.format(Math.round(value)).replace(/\s/g, "");
 }
 
+/**
+ * Pisahkan nominal untuk kartu rekening: prefix kecil ("Rp" atau "−Rp")
+ * dan angka besar tanpa prefix. Jangan memakai `formatRupiah(...).slice(2)`,
+ * karena saldo negatif berawalan "-Rp" sehingga hasil slice-nya rusak.
+ */
+export function formatRupiahParts(value) {
+  const formatted = formatRupiah(value);
+  const negative = formatted.startsWith("-");
+  return {
+    negative,
+    prefix: negative ? "−Rp" : "Rp",
+    body: formatted.replace(/^-?Rp/, ""),
+  };
+}
+
 /** Rp1,2 jt / Rp850 rb for charts and tight spaces. */
 export function formatRupiahCompact(value) {
   const number = Math.abs(value);

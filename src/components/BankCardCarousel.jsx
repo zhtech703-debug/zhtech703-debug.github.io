@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { CreditCard, Wifi } from "lucide-react";
 import { useFinance } from "../lib/store";
-import { formatRupiah } from "../lib/format";
+import { formatRupiah, formatRupiahParts } from "../lib/format";
 
 function NetworkMark({ network }) {
   const value = String(network ?? "GPN").toUpperCase();
@@ -32,6 +32,7 @@ function NetworkMark({ network }) {
 }
 
 function BankCard({ account, showBalance, active = false, tilt = { gx: 50, gy: 30 } }) {
+  const balance = formatRupiahParts(account.balance);
   return (
     <article
       className="bank-card relative h-[224px] select-none overflow-hidden rounded-[30px] border border-white/[0.14] px-5 py-5 shadow-[0_28px_50px_-26px_rgba(0,0,0,0.95)]"
@@ -71,7 +72,7 @@ function BankCard({ account, showBalance, active = false, tilt = { gx: 50, gy: 3
 
       <div className="relative flex h-full flex-col">
         <div className="flex items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span
                 className="h-1.5 w-1.5 rounded-full"
@@ -86,12 +87,10 @@ function BankCard({ account, showBalance, active = false, tilt = { gx: 50, gy: 3
             </div>
             <p className="mt-2 flex items-baseline gap-1.5 text-[30px] font-semibold leading-none tracking-[-0.055em] text-white tabular-nums">
               <span className="text-[15px] font-medium tracking-[-0.02em] text-white/65">
-                Rp
+                {balance.prefix}
               </span>
-              <span>
-                {showBalance
-                  ? formatRupiah(account.balance).slice(2)
-                  : "•••••••"}
+              <span className="min-w-0 truncate">
+                {showBalance ? balance.body : "•••••••"}
               </span>
             </p>
           </div>

@@ -15,7 +15,13 @@ import {
 import { useFinance } from "../lib/store";
 import { categoryMeta } from "../data";
 import { formatRupiah } from "../lib/format";
+import { missingTransactionFields } from "../lib/transactionForm";
 import CategoryIcon from "./CategoryIcon";
+
+function endOfToday() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+}
 
 const expenseCategories = [
   "makan",
@@ -52,10 +58,15 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
   const [scanStatus, setScanStatus] = useState("");
   const [scanning, setScanning] = useState(false);
   const fileRef = useRef(null);
+  const amountRef = useRef(null);
+  const nameRef = useRef(null);
+  const accountRef = useRef(null);
 
   const categories = type === "income" ? ["pemasukan"] : expenseCategories;
   const amount = Number(amountDigits || 0);
-  const isValid = amount > 0 && name.trim().length > 0 && account;
+  const missingFields = missingTransactionFields({ amount, name, account });
+  const isValid = missingFields.length === 0;
+  const missingHint = missingFields.map((field) => field.label).join(", ");
 
   const posOptions = useMemo(
     () => [...new Set(transactions.map((item) => item.pos).filter(Boolean))].sort(),
@@ -134,15 +145,33 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
       const { recognizeReceipt } = await import("../lib/receiptOcr");
       const { parsed } = await recognizeReceipt(file, (msg) => setScanStatus(`Membaca foto struk... ${msg}`));
       let filled = 0;
+      let futureDate = false;
       if (parsed.amount > 0) { setAmountDigits(String(parsed.amount)); filled++; }
       if (parsed.name && !name.trim()) { setName(parsed.name); filled++; }
-      if (parsed.date) { setDateValue(toDateInputValue(parsed.date)); filled++; }
+      if (parsed.date) {
+        // Jam perangkat bisa meleset, jadi tanggal struk yang "di masa depan"
+        // dijepit ke hari ini supaya form tidak terkunci validasi tanggal.
+        if (parsed.date.getTime() > endOfToday().getTime()) {
+          setDateValue(toDateInputValue(new Date()));
+          futureDate = true;
+        } else {
+          setDateValue(toDateInputValue(parsed.date));
+        }
+        filled++;
+      }
+      if (!account) setAccount(accounts[0]?.bank ?? "");
       if (!note.trim()) {
         const nextNote = (parsed.note || (parsed.name ? `Scan struk: ${parsed.name}` : "")).trim();
         if (nextNote) setNote(nextNote.slice(0, 120));
       }
       if (type !== "expense") setType("expense");
-      setScanStatus(filled > 0 ? "Struk terbaca. Cek lalu simpan." : "Foto terbaca, tapi nominal/nama belum jelas. Isi manual ya.");
+      setScanStatus(
+        filled > 0
+          ? futureDate
+            ? "Struk terbaca. Tanggal struk di masa depan, dipakai tanggal hari ini."
+            : "Struk terbaca. Cek lalu simpan."
+          : "Foto terbaca, tapi nominal/nama belum jelas. Isi manual ya.",
+      );
     } catch (err) {
       console.warn("OCR gagal", err);
       setScanStatus("");
@@ -180,12 +209,17 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
   function handleSubmit(event) {
     event.preventDefault();
 
-    if (!name.trim()) {
-      setError("Isi nama transaksi dulu ya.");
+    if (missingFields.length > 0) {
+      setError(`Lengkapi dulu: ${missingHint}.`);
+      const first = missingFields[0].key;
+      if (first === "amount") amountRef.current?.focus();
+      else if (first === "name") nameRef.current?.focus();
+      else accountRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
     }
-    if (amount <= 0) {
-      setError("Nominal harus lebih dari Rp0.");
+
+    if (previewDate.getTime() > endOfToday().getTime()) {
+      setError("Tanggal tidak boleh di masa depan. Periksa tanggal di HP kamu.");
       return;
     }
 
@@ -312,6 +346,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
               <span className="text-[14px] font-medium text-slate-500">Rp</span>
               <input
                 id="tx-amount"
+                ref={amountRef}
                 type="text"
                 inputMode="numeric"
                 autoComplete="off"
@@ -348,6 +383,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
             </label>
             <input
               id="tx-name"
+              ref={nameRef}
               type="text"
               value={name}
               onChange={(event) => {
@@ -456,7 +492,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
             </div>
           </div>
 
-          <div className="mt-4">
+          <div ref={accountRef} tabIndex={-1} className="mt-4 outline-none">
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
               Sumber dana
             </p>
@@ -496,8 +532,10 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
                 id="tx-date"
                 type="date"
                 value={dateValue}
-                max={toDateInputValue(new Date())}
-                onChange={(event) => setDateValue(event.target.value)}
+                onChange={(event) => {
+                  setDateValue(event.target.value);
+                  setError("");
+                }}
                 className="mt-1 w-full bg-transparent text-[11px] font-medium text-slate-200 outline-none"
               />
             </div>
@@ -541,17 +579,23 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
             </button>
             <button
               type="submit"
-              disabled={!isValid}
+              aria-disabled={!isValid}
               className={`flex flex-1 items-center justify-center gap-1.5 rounded-[16px] py-3.5 text-[11px] font-bold transition active:scale-[0.98] ${
                 isValid
                   ? "bg-[#CFEDFF] text-[#07131F] shadow-[0_14px_30px_-14px_rgba(180,228,255,.8)] hover:bg-[#E2F6FF]"
-                  : "cursor-not-allowed bg-white/[0.05] text-slate-500"
+                  : "bg-white/[0.05] text-slate-500 hover:bg-white/[0.08]"
               }`}
             >
               <Check size={14} strokeWidth={2.6} />
               Simpan transaksi
             </button>
           </div>
+
+          {!isValid && !error && (
+            <p className="mt-2.5 text-center text-[9.5px] font-medium text-slate-500">
+              Lengkapi dulu: {missingHint}
+            </p>
+          )}
         </form>
       </div>
     </div>
