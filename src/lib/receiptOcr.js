@@ -11,7 +11,12 @@ async function getWorker(onProgress, lang = 'ind+eng') {
   workerPromise = (async () => {
     const { createWorker } = await import('tesseract.js');
     onProgress?.(`Menyiapkan OCR (${lang})...`);
+    const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
     const worker = await createWorker(lang, 1, {
+      workerPath: `${base}tesseract/worker.min.js`,
+      corePath: `${base}tesseract/`,
+      langPath: `${base}tesseract/lang-data`,
+      gzip: true,
       logger: (m) => {
         if (onProgress && m?.status) {
           const pct = typeof m.progress === 'number' ? Math.round(m.progress * 100) : null;
