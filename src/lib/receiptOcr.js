@@ -14,8 +14,9 @@ async function getWorker(onProgress, lang = 'ind+eng') {
     const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
     const worker = await createWorker(lang, 1, {
       workerPath: `${base}tesseract/worker.min.js`,
-      corePath: `${base}tesseract/`,
+      corePath: `${base}tesseract/tesseract-core-simd-lstm.wasm.js`,
       langPath: `${base}tesseract/lang-data`,
+      workerBlobURL: false,
       gzip: true,
       logger: (m) => {
         if (onProgress && m?.status) {
