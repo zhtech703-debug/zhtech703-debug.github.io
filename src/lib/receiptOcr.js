@@ -1,12 +1,14 @@
 let workerPromise = null;
 let workerLang = '';
+let workerCore = '';
 
-async function getWorker(onProgress, lang = 'ind+eng') {
-  if (workerPromise && workerLang === lang) return workerPromise;
-  if (workerPromise && workerLang !== lang) {
+async function getWorker(onProgress, lang = 'ind+eng', coreName = 'tesseract-core-simd-lstm.wasm.js') {
+  if (workerPromise && workerLang === lang && workerCore === coreName) return workerPromise;
+  if (workerPromise) {
     try { (await workerPromise).terminate?.(); } catch {}
     workerPromise = null;
     workerLang = '';
+    workerCore = '';
   }
   workerPromise = (async () => {
     const { createWorker } = await import('tesseract.js');
@@ -14,7 +16,7 @@ async function getWorker(onProgress, lang = 'ind+eng') {
     const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
     const worker = await createWorker(lang, 1, {
       workerPath: `${base}tesseract/worker.min.js`,
-      corePath: `${base}tesseract/tesseract-core-simd-lstm.wasm.js`,
+      corePath: `${base}tesseract/${coreName}`,
       langPath: `${base}tesseract/lang-data`,
       workerBlobURL: false,
       gzip: true,
@@ -26,13 +28,23 @@ async function getWorker(onProgress, lang = 'ind+eng') {
       },
     });
     workerLang = lang;
+    workerCore = coreName;
     return worker;
   })().catch((err) => {
     workerPromise = null;
     workerLang = '';
+    workerCore = '';
     throw err;
   });
   return workerPromise;
+}
+
+function withTimeout(promise, ms, label) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(label || 'OCR timeout')), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
 async function preprocessImage(file) {
@@ -68,25 +80,31 @@ export async function recognizeReceipt(file, onProgress) {
   onProgress?.('Menyiapkan gambar...');
   const input = await preprocessImage(file);
   let lastErr;
-  for (const lang of ['ind+eng', 'eng']) {
-    try {
-      const worker = await getWorker(onProgress, lang);
-      onProgress?.('Membaca teks struk...');
-      const { data } = await worker.recognize(input);
-      const text = String(data?.text || '');
-      const parsed = parseReceiptText(text);
-      // if result is too empty, try next language
-      if (lang === 'ind+eng' && !parsed.amount && !parsed.name && text.trim().length < 8) {
-        lastErr = new Error('Hasil OCR kosong');
-        continue;
+  // Prefer non-SIMD core for widest Android WebView compatibility; SIMD as fallback/alt.
+  const cores = ['tesseract-core-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.js'];
+  for (const coreName of cores) {
+    for (const lang of ['ind+eng', 'eng']) {
+      try {
+        const worker = await withTimeout(getWorker(onProgress, lang, coreName), 45000, 'OCR lama menyiapkan engine. Coba ulang.');
+        onProgress?.('Membaca teks struk...');
+        const { data } = await withTimeout(worker.recognize(input), 90000, 'OCR terlalu lama. Coba foto lebih jelas/terang.');
+        const text = String(data?.text || '');
+        const parsed = parseReceiptText(text);
+        // if result is too empty, try next language
+        if (lang === 'ind+eng' && !parsed.amount && !parsed.name && text.trim().length < 8) {
+          lastErr = new Error('Hasil OCR kosong');
+          continue;
+        }
+        return { text, parsed };
+      } catch (err) {
+        lastErr = err;
+        // reset worker so next attempt can recreate
+        try { (await workerPromise)?.terminate?.(); } catch {}
+        workerPromise = null;
+        workerLang = '';
+        workerCore = '';
+        console.warn('OCR attempt failed', { coreName, lang }, err);
       }
-      return { text, parsed };
-    } catch (err) {
-      lastErr = err;
-      // reset worker so next attempt can recreate
-      workerPromise = null;
-      workerLang = '';
-      console.warn('OCR attempt failed', lang, err);
     }
   }
   throw lastErr || new Error('Gagal membaca struk');
