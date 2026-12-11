@@ -25,18 +25,17 @@ import { formatRupiah } from "../lib/format";
 import { useInstallState, promptInstall, getInstallMenuState } from "../lib/install";
 import { isIOS } from "../lib/platform";
 import { SheetShell, FormField, TextInput, Toggle, CancelButton, SubmitButton, ErrorNote, InfoNote } from "./SheetKit";
-import WalletCardSheet from "./WalletCardSheet";
 
 export default function Settings({
   onOpenData,
   onOpenExport,
   onOpenCloud,
+  onOpenWallet,
   onNavigate,
   onNotify,
 }) {
   const { settings, updateSettings, debts, totalBalance } = useFinance();
   const [profileOpen, setProfileOpen] = useState(false);
-  const [walletOpen, setWalletOpen] = useState(false);
   const [name, setName] = useState(settings.name);
   const [incomeTarget, setIncomeTarget] = useState(String(settings.incomeTarget));
   const [savingsTarget, setSavingsTarget] = useState(String(settings.savingsTargetPercent));
@@ -177,7 +176,7 @@ export default function Settings({
             icon={CreditCard}
             title="Kartu sumber dana"
             description="Tambah, ubah, dan hapus kartu dompet bank."
-            onClick={() => setWalletOpen(true)}
+            onClick={() => onOpenWallet?.()}
           />
           <MenuRow
             icon={PieChart}
@@ -381,12 +380,6 @@ export default function Settings({
           </div>
         </div>
       </section>
-
-      <WalletCardSheet
-        open={walletOpen}
-        onClose={() => setWalletOpen(false)}
-        onNotify={onNotify}
-      />
 
       <ProfileSheet
         open={profileOpen}

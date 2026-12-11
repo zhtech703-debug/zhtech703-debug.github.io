@@ -602,7 +602,7 @@ export function FinanceProvider({ children }) {
       return next;
     });
 
-    return debt;
+    return { ...debt, cashRecorded: Boolean(input.recordCash && input.account) };
   }, []);
 
   const addDebtPayment = useCallback(

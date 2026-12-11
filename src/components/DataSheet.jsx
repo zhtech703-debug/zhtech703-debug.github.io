@@ -31,6 +31,7 @@ import {
 } from "../lib/backup";
 import { isIOS } from "../lib/platform";
 import { formatRupiah } from "../lib/format";
+import { registerBackHandler } from "../lib/backStack";
 import { useFinance } from "../lib/store";
 
 const MAX_BACKUP_SIZE = 10 * 1024 * 1024;
@@ -90,7 +91,11 @@ export default function DataSheet({ open, onClose }) {
     }
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    const unregisterBack = registerBackHandler(onClose);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      unregisterBack();
+    };
   }, [open, onClose]);
 
   if (!open) return null;

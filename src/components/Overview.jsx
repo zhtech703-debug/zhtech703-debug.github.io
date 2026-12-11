@@ -33,6 +33,7 @@ export default function Overview({
   onAddTransaction,
   onImportCsv,
   onOpenData,
+  onOpenAccountSettings,
   onNotify,
   onSelectTransaction,
   onShowAllTransactions,
@@ -63,7 +64,10 @@ export default function Overview({
       label: "Tambah rekening / dompet",
       detail: "Tempat saldo dan transaksi dicatat.",
       done: accounts.length > 0,
-      action: () => onNavigate("settings"),
+      action: () => {
+        if (onOpenAccountSettings) onOpenAccountSettings();
+        else onNavigate("settings");
+      },
       actionLabel: "Buka",
     },
     {
@@ -231,7 +235,7 @@ export default function Overview({
           </button>
         </div>
 
-        <BankCardCarousel showBalance={showBalance} />
+        <BankCardCarousel showBalance={showBalance} onCardPress={onOpenAccountSettings} />
       </section>
 
       <section data-fold="half" className="mt-7 px-5" aria-label="Aksi cepat">

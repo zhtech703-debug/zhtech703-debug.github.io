@@ -14,6 +14,8 @@ import {
   formatRupiah,
   formatTime,
 } from "../lib/format";
+import { accountLabel } from "../lib/transactionForm";
+import { registerBackHandler } from "../lib/backStack";
 import CategoryIcon from "./CategoryIcon";
 
 export default function DetailSheet({ transaction, onClose, onDelete, onNotify }) {
@@ -31,7 +33,11 @@ export default function DetailSheet({ transaction, onClose, onDelete, onNotify }
     }
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    const unregisterBack = registerBackHandler(onClose);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      unregisterBack();
+    };
   }, [transaction, onClose]);
 
   if (!transaction) return null;
@@ -102,7 +108,7 @@ export default function DetailSheet({ transaction, onClose, onDelete, onNotify }
             <DetailRow
               icon={Landmark}
               label="Sumber dana"
-              value={`${transaction.account}${isIncome ? " · masuk" : ""}`}
+              value={`${accountLabel(transaction.account)}${isIncome ? " · masuk" : ""}`}
             />
             <DetailRow
               icon={Clock3}

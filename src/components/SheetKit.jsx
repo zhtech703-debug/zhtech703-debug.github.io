@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Check, X } from "lucide-react";
+import { registerBackHandler } from "../lib/backStack";
 
 export function toDateInputValue(date) {
   if (!date) return "";
@@ -39,7 +40,11 @@ export function SheetShell({
       if (event.key === "Escape") onClose();
     }
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    const unregisterBack = registerBackHandler(onClose);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      unregisterBack();
+    };
   }, [open, onClose]);
 
   if (!open || typeof document === "undefined") return null;

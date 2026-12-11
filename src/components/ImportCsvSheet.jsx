@@ -24,6 +24,7 @@ import {
   suggestMapping,
 } from "../lib/csv";
 import { useFinance } from "../lib/store";
+import { registerBackHandler } from "../lib/backStack";
 import { transactionKey } from "../lib/transactionKey";
 import CategoryIcon from "./CategoryIcon";
 
@@ -102,7 +103,11 @@ export default function ImportCsvSheet({ open, onClose }) {
     }
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    const unregisterBack = registerBackHandler(onClose);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      unregisterBack();
+    };
   }, [open, onClose]);
 
   const annotatedRows = useMemo(() => {

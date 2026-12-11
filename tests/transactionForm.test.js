@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { missingTransactionFields } from "../src/lib/transactionForm.js";
+import { missingTransactionFields, accountLabel } from "../src/lib/transactionForm.js";
 
 test("tidak ada kolom yang kurang saat form lengkap", () => {
   assert.deepEqual(
@@ -17,10 +17,14 @@ test("menyebut nominal dan nama yang belum terisi", () => {
   );
 });
 
-test("sumber dana kosong ikut dilaporkan", () => {
+test("sumber dana kosong tidak memblokir simpan (bisa diatur nanti)", () => {
   const missing = missingTransactionFields({ amount: 500_000, name: "Saiful", account: "" });
-  assert.deepEqual(
-    missing.map((item) => item.key),
-    ["account"],
-  );
+  assert.deepEqual(missing, []);
+});
+
+test("label sumber dana kosong tampil sebagai Diatur nanti", () => {
+  assert.equal(accountLabel(""), "Diatur nanti");
+  assert.equal(accountLabel("   "), "Diatur nanti");
+  assert.equal(accountLabel(null), "Diatur nanti");
+  assert.equal(accountLabel("Kas"), "Kas");
 });

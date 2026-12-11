@@ -5,6 +5,7 @@ import {
   CalendarDays,
   Camera,
   Check,
+  Clock,
   HandCoins,
   Landmark,
   Loader2,
@@ -19,6 +20,7 @@ import { formatRupiah } from "../lib/format";
 import { DEBT_DIRECTIONS } from "../lib/debts";
 import { detectDebtKeyword } from "../lib/debtKeywords";
 import { missingTransactionFields } from "../lib/transactionForm";
+import { registerBackHandler } from "../lib/backStack";
 import CategoryIcon from "./CategoryIcon";
 
 function endOfToday() {
@@ -47,7 +49,7 @@ function formatDigits(digits) {
   return new Intl.NumberFormat("id-ID").format(Number(digits));
 }
 
-export default function AddTransactionSheet({ open, initialType = "expense", onClose, onSaved, onDebtSaved }) {
+export default function AddTransactionSheet({ open, initialType = "expense", onClose, onSaved, onDebtSaved, onOpenAccountSettings }) {
   const { accounts, transactions, addTransaction, addDebt } = useFinance();
   const [type, setType] = useState(initialType);
   const [amountDigits, setAmountDigits] = useState("");
@@ -68,7 +70,7 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
 
   const categories = type === "income" ? ["pemasukan"] : expenseCategories;
   const amount = Number(amountDigits || 0);
-  const missingFields = missingTransactionFields({ amount, name, account });
+  const missingFields = missingTransactionFields({ amount, name });
   const isValid = missingFields.length === 0;
   const missingHint = missingFields.map((field) => field.label).join(", ");
   const debtSignal = useMemo(
@@ -141,7 +143,11 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
     }
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    const unregisterBack = registerBackHandler(onClose);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      unregisterBack();
+    };
   }, [open, onClose]);
 
   async function handleScanFile(event) {
@@ -225,7 +231,6 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
       const first = missingFields[0].key;
       if (first === "amount") amountRef.current?.focus();
       else if (first === "name") nameRef.current?.focus();
-      else accountRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
     }
 
@@ -525,8 +530,17 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
 
           <div ref={accountRef} tabIndex={-1} className="mt-4 outline-none">
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-              Sumber dana
+              Sumber dana{" "}
+              <span className="font-medium normal-case tracking-normal text-slate-500">
+                (opsional)
+              </span>
             </p>
+            {accounts.length === 0 && (
+              <p className="mt-1.5 text-[10.5px] font-medium leading-relaxed text-slate-500">
+                Belum ada sumber dana. Tetap bisa disimpan — atur sumber
+                dananya kapan saja.
+              </p>
+            )}
             <div className="mt-2 flex flex-wrap gap-1.5">
               {accounts.map((item) => {
                 const active = account === item.bank;
@@ -547,7 +561,33 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
                   </button>
                 );
               })}
+              <button
+                type="button"
+                onClick={() => {
+                  setAccount("");
+                  setError("");
+                }}
+                aria-pressed={account === ""}
+                className={`flex items-center gap-1.5 rounded-full border px-3 py-2 text-[10.5px] font-semibold transition ${
+                  account === ""
+                    ? "border-white/[0.18] bg-white/[0.09] text-white"
+                    : "border-dashed border-white/[0.12] bg-white/[0.02] text-slate-400 hover:border-white/[0.2] hover:text-slate-200"
+                }`}
+              >
+                <Clock size={12} strokeWidth={1.9} />
+                Diatur nanti
+              </button>
             </div>
+            {onOpenAccountSettings && (
+              <button
+                type="button"
+                onClick={onOpenAccountSettings}
+                className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-sky-200/15 bg-sky-300/[0.06] px-3 py-1.5 text-[10px] font-semibold text-sky-100/90 transition hover:bg-sky-300/[0.1] active:scale-[0.98]"
+              >
+                <Landmark size={11} strokeWidth={1.9} />
+                Atur sumber dana
+              </button>
+            )}
           </div>
 
           <div className="mt-4 grid grid-cols-[1.1fr_1fr] gap-2">
@@ -670,6 +710,11 @@ export default function AddTransactionSheet({ open, initialType = "expense", onC
                       {amount > 0 ? formatRupiah(amount) : "Nominal belum diisi"}
                     </span>
                   </p>
+                  {!account && (
+                    <p className="mt-1 text-[10px] font-medium text-slate-400">
+                      Tanpa sumber dana — saldo tidak berubah, atur kapan saja.
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">

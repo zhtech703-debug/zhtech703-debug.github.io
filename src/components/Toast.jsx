@@ -16,7 +16,7 @@ export default function Toast({ toast }) {
         <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-glacier text-[#06131F]">
           <Check size={13} strokeWidth={2.8} />
         </span>
-        <p className="text-[11.5px] font-medium leading-snug text-slate-100">
+        <p className="min-w-0 break-words text-[11.5px] font-medium leading-snug text-slate-100">
           {toast.message}
         </p>
       </div>

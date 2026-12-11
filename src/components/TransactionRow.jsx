@@ -1,5 +1,6 @@
 import { categoryMeta } from "../data";
 import { formatRupiah, formatTime } from "../lib/format";
+import { accountLabel } from "../lib/transactionForm";
 import CategoryIcon from "./CategoryIcon";
 
 export default function TransactionRow({
@@ -45,7 +46,7 @@ export default function TransactionRow({
           <span className="h-0.5 w-0.5 shrink-0 rounded-full bg-slate-600" />
           <span className="shrink-0">{formatTime(transaction.date)}</span>
           <span className="h-0.5 w-0.5 shrink-0 rounded-full bg-slate-600" />
-          <span className="truncate">{transaction.account}</span>
+          <span className="truncate">{accountLabel(transaction.account)}</span>
         </span>
       </span>
     </button>

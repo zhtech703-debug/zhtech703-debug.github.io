@@ -1,0 +1,9 @@
+{
+  "appId": "com.zhstorelsw.zhkas",
+  "appName": "ZhKas",
+  "webDir": "dist",
+  "android": {
+    "androidScheme": "https",
+    "allowMixedContent": false
+  }
+}

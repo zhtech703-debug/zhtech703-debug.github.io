@@ -24,31 +24,42 @@ import Settings from "./components/Settings";
 import StatusBar from "./components/StatusBar";
 import Toast from "./components/Toast";
 import Transactions from "./components/Transactions";
+import WalletCardSheet from "./components/WalletCardSheet";
+import { consumeBackHandler } from "./lib/backStack";
 import { useFinance } from "./lib/store";
 import { accentPalettes } from "./data";
 import { formatRupiah } from "./lib/format";
 import { DEBT_DIRECTIONS } from "./lib/debts";
 
+const TAB_ORDER = ["overview", "transactions", "recap", "debts", "settings"];
+
 export default function App() {
   const { deleteTransaction, settings } = useFinance();
-  const TAB_ORDER = ["overview","transactions","recap","debts","settings"];
   const [activeTab, setActiveTab] = useState("overview");
+  const activeTabRef = useRef("overview");
+  const tabHistoryRef = useRef([]);
   const tabDirRef = useRef(1);
   const prevTabRef = useRef("overview");
-  const changeTab = (next) => {
-    if (next === activeTab) return;
+  const changeTab = useCallback((next, recordHistory = true) => {
+    const current = activeTabRef.current;
+    if (next === current) return;
+    if (recordHistory) {
+      tabHistoryRef.current = [...tabHistoryRef.current.slice(-19), current];
+    }
     const prevIdx = TAB_ORDER.indexOf(prevTabRef.current);
     const nextIdx = TAB_ORDER.indexOf(next);
     tabDirRef.current = nextIdx >= prevIdx ? 1 : -1;
     prevTabRef.current = next;
+    activeTabRef.current = next;
     setActiveTab(next);
-  };
+  }, []);
   const [showBalance, setShowBalance] = useState(true);
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [toast, setToast] = useState(null);
   const [transactionFilter, setTransactionFilter] = useState("semua");
   const [searchQuery, setSearchQuery] = useState("");
   const [addSheet, setAddSheet] = useState({ open: false, type: "expense" });
+  const [walletOpen, setWalletOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [rekapImportOpen, setRekapImportOpen] = useState(false);
   const [rekapOpen, setRekapOpen] = useState(false);
@@ -163,6 +174,76 @@ export default function App() {
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
   }, [activeTab]);
 
+  // Gestur/tombol kembali: tutup sheet teratas, lalu mundur ke tab
+  // sebelumnya, lalu ke Beranda. Di Beranda (tanpa sheet) kembali
+  // mengembalikan false agar pemanggil bisa keluar dari aplikasi.
+  const handleBackPress = useCallback(() => {
+    if (consumeBackHandler()) return true;
+
+    const current = activeTabRef.current;
+    const history = tabHistoryRef.current;
+    while (history.length > 0) {
+      const previous = history.pop();
+      if (previous !== current) {
+        changeTab(previous, false);
+        return true;
+      }
+    }
+
+    if (current !== "overview") {
+      changeTab("overview", false);
+      return true;
+    }
+
+    return false;
+  }, [changeTab]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let removeNativeListener = null;
+    let removePopStateListener = null;
+
+    const isNativePlatform = Boolean(
+      typeof window !== "undefined" && window.Capacitor?.isNativePlatform?.(),
+    );
+
+    if (!isNativePlatform && typeof window !== "undefined") {
+      // Web/PWA: jaga satu entri riwayat agar Back bisa dicegat.
+      window.history.pushState({ zhkasRoot: true }, "");
+      const onPopState = () => {
+        if (handleBackPress()) {
+          window.history.pushState({ zhkasRoot: true }, "");
+        }
+      };
+      window.addEventListener("popstate", onPopState);
+      removePopStateListener = () =>
+        window.removeEventListener("popstate", onPopState);
+    } else {
+      (async () => {
+        try {
+          const { App: CapacitorApp } = await import("@capacitor/app");
+          const handle = await CapacitorApp.addListener("backButton", () => {
+            if (!handleBackPress()) CapacitorApp.exitApp();
+          });
+          if (cancelled) {
+            handle.remove?.();
+            return;
+          }
+          removeNativeListener = handle;
+        } catch {
+          // Plugin App tidak tersedia; gestur kembali mengikuti
+          // perilaku bawaan WebView/Capacitor.
+        }
+      })();
+    }
+
+    return () => {
+      cancelled = true;
+      removeNativeListener?.remove?.();
+      removePopStateListener?.();
+    };
+  }, [handleBackPress]);
+
   function navigate(tab) {
     if (tab === activeTab && scrollRef.current) {
       scrollRef.current.scrollTo({ top: 0, behavior: "smooth" });
@@ -237,9 +318,18 @@ export default function App() {
     closeAddSheet();
     const meta = DEBT_DIRECTIONS[debt.direction];
     notify(
-      `${meta.label} ${debt.counterparty} ${formatRupiah(debt.amount)} dicatat · saldo disesuaikan.`,
+      `${meta.label} ${debt.counterparty} ${formatRupiah(debt.amount)} dicatat${debt.cashRecorded ? " · saldo disesuaikan." : " · sumber dana diatur nanti."}`,
     );
   }
+
+  const openAccountSettings = useCallback(() => {
+    setWalletOpen(true);
+    changeTab("settings");
+  }, [changeTab]);
+
+  const openWalletOnly = useCallback(() => {
+    setWalletOpen(true);
+  }, []);
 
   function handleDeleteTransaction(id) {
     const transaction = selectedTransaction;
@@ -315,6 +405,7 @@ export default function App() {
                   onAddTransaction={openAddSheet}
                   onImportCsv={openImportSheet}
                   onOpenData={openDataSheet}
+                  onOpenAccountSettings={openAccountSettings}
                   onOpenExport={openExportSheet}
                   onOpenCloud={openCloudSheet}
                   onNotify={notify}
@@ -352,6 +443,7 @@ export default function App() {
                   onOpenData={openDataSheet}
                   onOpenExport={openExportSheet}
                   onOpenCloud={openCloudSheet}
+                  onOpenWallet={openWalletOnly}
                   onNavigate={navigate}
                   onNotify={notify}
                 />
@@ -402,6 +494,7 @@ export default function App() {
             onClose={closeAddSheet}
             onSaved={handleTransactionSaved}
             onDebtSaved={handleDebtSaved}
+            onOpenAccountSettings={openWalletOnly}
           />
           <ImportCsvSheet
             open={importOpen}
@@ -430,6 +523,11 @@ export default function App() {
           <CloudSheet
             open={cloudOpen}
             onClose={() => setCloudOpen(false)}
+            onNotify={notify}
+          />
+          <WalletCardSheet
+            open={walletOpen}
+            onClose={() => setWalletOpen(false)}
             onNotify={notify}
           />
         </div>

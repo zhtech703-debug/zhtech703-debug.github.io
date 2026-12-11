@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
-import { CreditCard, Wifi } from "lucide-react";
+import { ChevronRight, CreditCard, Wifi } from "lucide-react";
 import { useFinance } from "../lib/store";
 import { formatRupiah, formatRupiahParts } from "../lib/format";
+import { isTapGesture } from "../lib/tapGesture";
 
 function NetworkMark({ network }) {
   const value = String(network ?? "GPN").toUpperCase();
@@ -160,7 +161,7 @@ function BankCard({ account, showBalance, active = false, tilt = { gx: 50, gy: 3
   );
 }
 
-export default function BankCardCarousel({ showBalance }) {
+export default function BankCardCarousel({ showBalance, onCardPress }) {
   const { accounts } = useFinance();
   const [activeIndex, setActiveIndex] = useState(0);
   const [dragOffset, setDragOffset] = useState(0);
@@ -238,6 +239,10 @@ export default function BankCardCarousel({ showBalance }) {
     } catch {
       // Pointer capture can already be released by the browser.
     }
+
+    if (isTapGesture({ offset: finalOffset, elapsedMs: elapsed }) && onCardPress) {
+      onCardPress(accounts[safeIndex]);
+    }
   }
 
   function cancelDrag(event) {
@@ -284,7 +289,7 @@ export default function BankCardCarousel({ showBalance }) {
             return (
             <div
               key={account.id}
-              className="w-full shrink-0 px-5"
+              className={`w-full shrink-0 px-5 ${onCardPress && active ? "cursor-pointer" : ""}`}
               aria-hidden={!active}
               style={{ perspective: "1200px" }}
             >
@@ -303,21 +308,40 @@ export default function BankCardCarousel({ showBalance }) {
         </div>
       </div>
 
-      {accounts.length === 0 && (
-        <div className="mx-5 mt-1 rounded-[20px] border border-dashed border-white/[0.12] bg-white/[0.015] px-4 py-6 text-center">
-          <CreditCard
-            size={18}
-            strokeWidth={1.6}
-            className="mx-auto text-slate-400"
-          />
-          <p className="mt-2 text-[12px] font-semibold text-slate-200">
-            Belum ada kartu
-          </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
-            Buka tab Atur untuk menambah rekening atau dompet pertama Anda.
-          </p>
-        </div>
-      )}
+      {accounts.length === 0 &&
+        (onCardPress ? (
+          <button
+            type="button"
+            onClick={() => onCardPress(null)}
+            className="mx-5 mt-1 block w-[calc(100%-2.5rem)] rounded-[20px] border border-dashed border-white/[0.12] bg-white/[0.015] px-4 py-6 text-center transition hover:border-white/[0.2] hover:bg-white/[0.04] active:scale-[0.99]"
+          >
+            <CreditCard
+              size={18}
+              strokeWidth={1.6}
+              className="mx-auto text-slate-400"
+            />
+            <p className="mt-2 text-[12px] font-semibold text-slate-200">
+              Belum ada kartu
+            </p>
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+              Ketuk untuk menambah sumber dana pertama kamu.
+            </p>
+          </button>
+        ) : (
+          <div className="mx-5 mt-1 rounded-[20px] border border-dashed border-white/[0.12] bg-white/[0.015] px-4 py-6 text-center">
+            <CreditCard
+              size={18}
+              strokeWidth={1.6}
+              className="mx-auto text-slate-400"
+            />
+            <p className="mt-2 text-[12px] font-semibold text-slate-200">
+              Belum ada kartu
+            </p>
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+              Buka tab Atur untuk menambah rekening atau dompet pertama Anda.
+            </p>
+          </div>
+        ))}
 
       <div className="mt-4 flex items-center justify-center gap-3">
         <div className="flex items-center gap-1">
@@ -347,6 +371,19 @@ export default function BankCardCarousel({ showBalance }) {
           {String(accounts.length).padStart(2, "0")}
         </p>
       </div>
+
+      {accounts.length > 0 && onCardPress && (
+        <div className="mt-1 flex justify-center px-5">
+          <button
+            type="button"
+            onClick={() => onCardPress(accounts[safeIndex])}
+            className="inline-flex items-center gap-0.5 rounded-full px-2 py-1 text-[10px] font-semibold text-slate-400 transition hover:text-slate-100 active:scale-[0.98]"
+          >
+            Ketuk kartu untuk mengatur sumber dana
+            <ChevronRight size={12} strokeWidth={2.2} />
+          </button>
+        </div>
+      )}
     </section>
   );
 }
