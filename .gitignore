@@ -7,3 +7,6 @@ web-export/
 .superpowers/
 /android/
 build/
+# Media & artefak besar tidak disimpan di git (pakai GitHub Releases / Actions)
+*.mp4
+*.apk

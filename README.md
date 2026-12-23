@@ -26,10 +26,11 @@ Lihat [docs/ANDROID.md](docs/ANDROID.md). Ringkasnya: buka di Chrome Android →
 menu ⋮ → **Tambahkan ke layar utama**. Tidak ada izin SMS, aksesibilitas, atau
 kredensial bank.
 
-Untuk uji coba cepat, tersedia juga APK debug di
-[`docs/apk/zhkas-trial-debug.apk`](docs/apk/zhkas-trial-debug.apk). Catatan: APK
-menggunakan WebView, jadi sinkronisasi Google Drive sebaiknya tetap lewat
-PWA/Chrome.
+Untuk uji coba cepat, APK debug terbaru dibangun otomatis oleh GitHub Actions
+(tab **Actions → Build Android APK → Artifacts `zhkas-debug-apk`**) setiap push
+ke `main`. APK trial lama tidak lagi disimpan di repo agar tidak menumpuk data
+besar. Catatan: APK debug ditandatangani kunci debug, jadi Play Protect bisa
+meminta konfirmasi saat instalasi.
 
 Ikon dan splash memakai logo 3D baru (Z kaca dengan ekstrusi + orbit ring),
 dihasilkan dari [`scripts/build_brand_assets.py`](scripts/build_brand_assets.py).
