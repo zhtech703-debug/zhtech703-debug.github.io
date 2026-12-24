@@ -401,7 +401,7 @@ export default function CloudSheet({ open, onClose, onNotify }) {
       </div>
 
       {!signedIn && (
-        <div className="mt-4">
+        <div className="mt-4 space-y-3">
           <button
             type="button"
             onClick={handleGoogleSignIn}
@@ -415,10 +415,32 @@ export default function CloudSheet({ open, onClose, onNotify }) {
             Satu akun Google untuk menyimpan dan memulihkan data. Tidak perlu
             kata sandi baru.
           </p>
+
           {!hasGoogleWebClientId() && !clientId.trim() && (
-            <p className="mt-2 rounded-[14px] border border-[#FFCE8F]/25 bg-[#FFCE8F]/[0.06] px-3 py-2 text-center text-[10.5px] leading-relaxed text-[#FFD9A0]">
-              Sinkron Google belum dikonfigurasi di build ini.
-            </p>
+            <div className="rounded-[16px] border border-[#FFCE8F]/25 bg-[#FFCE8F]/[0.06] p-3">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FFD9A8]">
+                Belum dikonfigurasi
+              </p>
+              <p className="mt-1 text-[10.5px] leading-relaxed text-slate-400">
+                Masukkan Google OAuth Client ID Android di bawah terlebih
+                dahulu agar tombol "Masuk dengan Google" bisa digunakan.
+              </p>
+              <div className="mt-2">
+                <label className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 block mb-1">
+                  Client ID Android (contoh: 123456789-xxx.apps.googleusercontent.com)
+                </label>
+                <input
+                  type="text"
+                  value={clientId}
+                  onChange={(event) => setClientId(event.target.value.trim())}
+                  placeholder="Masukkan Client ID Android…"
+                  className="w-full rounded-[12px] border border-white/[0.08] bg-white/[0.025] px-3 py-2 text-[11.5px] font-medium text-white outline-none placeholder:text-slate-500 focus:border-sky-200/25"
+                />
+                <p className="mt-1 text-[9.5px] leading-relaxed text-slate-500">
+                  Dapatkan dari Google Cloud Console → Kredensial → Buat kredensial → ID klien OAuth → pilih "Android". Pastikan package name dan SHA-1 fingerprint certificate signing APK sudah cocok.
+                </p>
+              </div>
+            </div>
           )}
         </div>
       )}

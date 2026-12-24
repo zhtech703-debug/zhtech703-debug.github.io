@@ -363,9 +363,11 @@ export function shouldOfferRestore(latestBackupTime, cloud) {
  */
 export async function signInWithGoogle(options = {}) {
   const legacyClientId = String(options.legacyClientId || "").trim();
-  const webClientId = GOOGLE_WEB_CLIENT_ID || legacyClientId;
+  // Client ID yang dimasukkan pengguna (Android Client ID) diprioritaskan
+  // di native, lalu Web Client ID dari env sebagai fallback untuk web.
+  const webClientId = legacyClientId || GOOGLE_WEB_CLIENT_ID;
   if (!webClientId) {
-    throw new Error("Sinkron Google belum dikonfigurasi di build ini.");
+    throw new Error("Sinkron Google belum dikonfigurasi di build ini. Masukkan Google OAuth Client ID di menu Sinkronisasi Google Drive.");
   }
 
   if (await detectNativeApp()) {
@@ -421,9 +423,9 @@ export async function ensureAccessToken(cloudSettings = {}) {
     return memorySession.token;
   }
 
-  const webClientId = GOOGLE_WEB_CLIENT_ID || String(cloudSettings.clientId || "").trim();
+  const webClientId = String(cloudSettings.clientId || "").trim() || GOOGLE_WEB_CLIENT_ID;
   if (!webClientId) {
-    throw new Error("Sinkron Google belum dikonfigurasi di build ini.");
+    throw new Error("Sinkron Google belum dikonfigurasi di build ini. Masukkan Google OAuth Client ID di menu Sinkronisasi Google Drive.");
   }
   const result = await connectGoogle(webClientId, { prompt: "" });
   memorySession = {
