@@ -567,9 +567,15 @@ export default function AddTransactionSheet({
       recognition.onend = () => {
         recognitionRef.current = null;
         setVoiceListening(false);
+        // Setelah suara selesai ditangkap, siapkan otomatis untuk diperiksa
+        // agar pengguna tidak perlu menekan "Periksa baris" secara manual.
+        if (quickText.trim()) {
+          setScanStatus("Suara diterima. Tekan \"Periksa baris\" untuk mengonfirmasi isi.");
+        }
       };
       recognitionRef.current = recognition;
       setVoiceListening(true);
+      setQuickOpen(true);
       setError("");
       recognition.start();
     } catch (e) {
@@ -584,7 +590,11 @@ export default function AddTransactionSheet({
       shortcuts: settings.storeShortcuts || [],
     });
     if (!rows.length) {
-      setError("Tulis minimal satu baris berisi nama dan harga, mis. kopi 18.");
+      if (quickText.trim()) {
+        setError("Suara belum bisa dipahami. Coba bicara lebih jelas, atau ketik manual di atas.");
+      } else {
+        setError("Tulis minimal satu baris berisi nama dan harga, mis. kopi 18.");
+      }
       return;
     }
     setError("");
