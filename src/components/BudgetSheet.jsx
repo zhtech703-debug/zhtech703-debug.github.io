@@ -275,11 +275,11 @@ export default function BudgetSheet({ open, onClose, onSaved }) {
             <div className="flex items-center gap-2 rounded-[13px] border border-white/[0.06] bg-white/[0.025] px-2.5 py-2 focus-within:border-sky-200/25">
               <span className="text-[11px] font-medium text-slate-400">Rp</span>
               <input
-                type="text"
+                type="number"
                 inputMode="numeric"
-                value={formatDigits(salary)}
+                value={salary}
                 onChange={(event) => {
-                  setSalary(digitsFromEvent(event));
+                  setSalary(event.target.value.replace(/\D/g, "").slice(0, 12));
                   setError("");
                   setHint("");
                 }}
@@ -391,9 +391,11 @@ export default function BudgetSheet({ open, onClose, onSaved }) {
                     <input
                       type="text"
                       inputMode="numeric"
-                      value={formatDigits(row.amount)}
+                      value={row.amount}
                       onChange={(event) =>
-                        updateFixedRow(row.id, { amount: digitsFromEvent(event) })
+                        updateFixedRow(row.id, {
+                          amount: event.target.value.replace(/\D/g, "").slice(0, 12),
+                        })
                       }
                       aria-label={`Nominal ${row.name || "pengeluaran tetap"}`}
                       placeholder="0"

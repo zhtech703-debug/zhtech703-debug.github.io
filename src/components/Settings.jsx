@@ -488,9 +488,9 @@ function ProfileSheet({
         >
           <input
             id="profile-income"
-            type="text"
+            type="number"
             inputMode="numeric"
-            value={new Intl.NumberFormat("id-ID").format(Number(incomeTarget) || 0)}
+            value={incomeTarget}
             onChange={(event) =>
               onIncomeChange(event.target.value.replace(/\D/g, "").slice(0, 12))
             }
