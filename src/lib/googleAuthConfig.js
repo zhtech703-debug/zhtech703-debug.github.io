@@ -10,7 +10,7 @@
  */
 export const GOOGLE_WEB_CLIENT_ID = String(
   import.meta.env?.VITE_GOOGLE_WEB_CLIENT_ID ||
-    "256947565805-alpv76jscbs7613u7lncb8ri07kc1f8f.apps.googleusercontent.com",
+    "zhkas-517808.apps.googleusercontent.com",
 ).trim();
 
 export function hasGoogleWebClientId() {
