@@ -239,7 +239,7 @@ function readCsvRows(bytes) {
 export function readRekapTable({ fileName, bytes }) {
   const name = String(fileName ?? "").toLowerCase();
   const rows = name.endsWith(".xlsx") ? readXlsxRows(bytes) : readCsvRows(bytes);
-  return { rows };
+  return { rows, rowCount: rows.length };
 }
 
 /** Deteksi baris header rekap dan posisi keenam kolomnya. */

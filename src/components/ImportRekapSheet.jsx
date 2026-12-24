@@ -149,13 +149,16 @@ export default function ImportRekapSheet({ open, onClose }) {
 
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const { rows } = readRekapTable({ fileName: file.name, bytes });
+      const { rows, rowCount } = readRekapTable({ fileName: file.name, bytes });
       const header = findRekapHeader(rows);
 
       if (!header) {
         setFileName("");
         setParsed(null);
-        setError(HEADER_ERROR);
+        const firstRow = rows[0];
+        setError(
+          `Header TANGGAL/JUDUL/KATEGORI/PEMASUKAN/PENGELUARAN/KETERANGAN tidak ditemukan. File berisi ${rowCount} baris. Baris pertama: ${firstRow?.length ? firstRow.map((c) => String(c)).join(" | ") : "(kosong)"}.`,
+        );
         return;
       }
 
