@@ -86,16 +86,26 @@ export default function App() {
 
   useEffect(() => {
     const query = window.matchMedia("(min-width: 720px)");
+    function checkWide() {
+      setWide(query.matches);
+    }
     function handleChange(event) {
       pendingScrollRef.current = scrollRef.current?.scrollTop ?? null;
       setWide(event.matches);
     }
     if (query.addEventListener) query.addEventListener("change", handleChange);
     else query.addListener(handleChange);
+    // Fallback: beberapa WebView foldable tidak memberi event change media
+    // query saat layar dibuka/tutup, jadi resize dijaga sebagai cadangan.
+    window.addEventListener("resize", checkWide);
+    // Sinkronisasi awal saat komponen dipasang (covers layar yang sudah wide
+    // sebelum app pertama kali dirender).
+    checkWide();
     return () => {
       if (query.removeEventListener)
         query.removeEventListener("change", handleChange);
       else query.removeListener(handleChange);
+      window.removeEventListener("resize", checkWide);
     };
   }, []);
 
